@@ -696,6 +696,67 @@ section:last-child {
   margin-bottom: 0;
 }
 
+.portfolio-section {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  column-gap: 20px;
+  margin-bottom: 28px;
+}
+
+.portfolio-section .portfolio-heading {
+  padding-block: 10px;
+  color: var(--text-70);
+  font: inherit;
+}
+
+.portfolio-heading .section-header-link {
+  margin: -10px -8px;
+  padding: 10px 8px;
+  color: inherit;
+}
+
+.portfolio-section .section-content > .portfolio-link.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 16px;
+  margin-inline: -8px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  text-decoration: none;
+}
+
+.portfolio-detail,
+.portfolio-date {
+  color: var(--text-70);
+}
+
+.portfolio-date {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.divider.portfolio-divider {
+  background-color: var(--surface-20);
+}
+
+@media (max-width: 560px) {
+  .portfolio-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .portfolio-section .section-content > .portfolio-link.row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .portfolio-date {
+    text-align: start;
+  }
+}
+
 /* Text sections should be constrained to 640px on desktop */
 section:not(.image-section),
 .section:not(.image-section),
