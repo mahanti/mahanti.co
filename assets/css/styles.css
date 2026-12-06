@@ -720,15 +720,15 @@ section:last-child {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0 16px;
-  margin-inline: -8px;
-  padding: 10px 8px;
+  margin-inline: -16px;
+  padding: 10px 16px;
   border-radius: 12px;
   text-decoration: none;
 }
 
 .portfolio-detail {
   color: var(--text-70);
-  color: color-mix(in srgb, var(--text-50) 60%, var(--text-70));
+  color: color-mix(in srgb, var(--text-50) 73%, var(--text-70));
 }
 
 .portfolio-date {
