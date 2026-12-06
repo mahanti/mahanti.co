@@ -726,12 +726,13 @@ section:last-child {
   text-decoration: none;
 }
 
-.portfolio-detail,
-.portfolio-date {
+.portfolio-detail {
   color: var(--text-70);
+  color: color-mix(in srgb, var(--text-50) 60%, var(--text-70));
 }
 
 .portfolio-date {
+  color: var(--text-70);
   font-variant-numeric: tabular-nums;
   text-align: end;
   white-space: nowrap;
