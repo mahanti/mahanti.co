@@ -42,30 +42,35 @@ html[data-site-theme="honey"],
 
 html[data-site-theme="pear"],
 .theme-option[data-theme="pear"] {
+  color-scheme: light;
   --palette-paper: #9bbc0f;
   --palette-ink: #082808;
 }
 
 html[data-site-theme="clay"],
 .theme-option[data-theme="clay"] {
+  color-scheme: light;
   --palette-paper: #f7f4ec;
   --palette-ink: #ad4920;
 }
 
 html[data-site-theme="mist"],
 .theme-option[data-theme="mist"] {
+  color-scheme: light;
   --palette-paper: #d6e2ec;
   --palette-ink: #1b3a8e;
 }
 
 html[data-site-theme="paper"],
 .theme-option[data-theme="paper"] {
+  color-scheme: light;
   --palette-paper: #eeebe3;
   --palette-ink: #171615;
 }
 
 html[data-site-theme="mango"],
 .theme-option[data-theme="mango"] {
+  color-scheme: light;
   --palette-paper: #ff6a22;
   --palette-ink: #000000;
 }

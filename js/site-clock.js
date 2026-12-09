@@ -12,13 +12,18 @@
   function update() {
     const now = new Date();
     const hour = now.getHours();
-    const theme = hour >= sunriseHour && hour < sunsetHour ? 'day' : 'night';
     const root = document.documentElement;
-    if (root.dataset.theme !== theme) root.dataset.theme = theme;
+    if (root.hasAttribute('data-site-theme')) {
+      // The picker owns the palette, including when it takes over the 404 page.
+      root.removeAttribute('data-theme');
+    } else {
+      const theme = hour >= sunriseHour && hour < sunsetHour ? 'day' : 'night';
+      if (root.dataset.theme !== theme) root.dataset.theme = theme;
 
-    if (document.body) {
-      document.body.classList.toggle('day', theme === 'day');
-      document.body.classList.toggle('night', theme === 'night');
+      if (document.body) {
+        document.body.classList.toggle('day', theme === 'day');
+        document.body.classList.toggle('night', theme === 'night');
+      }
     }
     document.querySelectorAll('[data-year]').forEach(el => {
       el.textContent = String(now.getFullYear());
