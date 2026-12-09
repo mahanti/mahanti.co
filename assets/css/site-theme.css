@@ -12,27 +12,6 @@ html[data-site-theme="dark"],
   --palette-ink: #ffffff;
 }
 
-html[data-site-theme="blueprint"],
-.theme-option[data-theme="blueprint"] {
-  color-scheme: dark;
-  --palette-paper: #002fa7;
-  --palette-ink: #ffffff;
-}
-
-html[data-site-theme="plum"],
-.theme-option[data-theme="plum"] {
-  color-scheme: dark;
-  --palette-paper: #2a1332;
-  --palette-ink: #f4e5a1;
-}
-
-html[data-site-theme="oxblood"],
-.theme-option[data-theme="oxblood"] {
-  color-scheme: dark;
-  --palette-paper: #640322;
-  --palette-ink: #e4d7e9;
-}
-
 html[data-site-theme="honey"],
 .theme-option[data-theme="honey"] {
   color-scheme: dark;
@@ -40,32 +19,11 @@ html[data-site-theme="honey"],
   --palette-ink: #ffb000;
 }
 
-html[data-site-theme="pear"],
-.theme-option[data-theme="pear"] {
-  color-scheme: light;
-  --palette-paper: #9bbc0f;
-  --palette-ink: #082808;
-}
-
 html[data-site-theme="clay"],
 .theme-option[data-theme="clay"] {
   color-scheme: light;
   --palette-paper: #f7f4ec;
   --palette-ink: #ad4920;
-}
-
-html[data-site-theme="mist"],
-.theme-option[data-theme="mist"] {
-  color-scheme: light;
-  --palette-paper: #d6e2ec;
-  --palette-ink: #1b3a8e;
-}
-
-html[data-site-theme="paper"],
-.theme-option[data-theme="paper"] {
-  color-scheme: light;
-  --palette-paper: #eeebe3;
-  --palette-ink: #171615;
 }
 
 html[data-site-theme="mango"],
@@ -159,13 +117,12 @@ html[data-site-theme] {
   opacity: 1;
   filter: none;
   transform:
-    translate(calc(var(--theme-step) * var(--column, var(--wide-column))),
-      calc(var(--theme-step) * var(--row, 0)))
+    translate(calc(var(--theme-step) * var(--theme-column)), 0)
     rotate(0deg) scale(1);
 }
 
 .theme-picker[data-open][data-motion] .theme-option {
-  --enter-delay: calc((var(--wide-column) - 1) * 2ms);
+  --enter-delay: calc((var(--theme-column) - 1) * 2ms);
   transition: transform 220ms cubic-bezier(0.34, 1.25, 0.64, 1) var(--enter-delay),
     opacity 100ms ease var(--enter-delay),
     filter 85ms cubic-bezier(0.23, 1, 0.32, 1) var(--enter-delay),
@@ -176,7 +133,7 @@ html[data-site-theme] {
   content: "";
   position: absolute;
   inset: 0 auto auto 24px;
-  width: calc(12 * var(--theme-step));
+  width: calc(6 * var(--theme-step));
   height: 24px;
 }
 
@@ -190,16 +147,6 @@ html[data-site-theme] {
 @media (max-width: 820px) {
   .theme-picker {
     --theme-step: 30px;
-  }
-
-  .theme-option {
-    --column: var(--compact-column);
-    --row: var(--compact-row);
-  }
-
-  .theme-picker[data-open] .theme-options::before {
-    width: calc(6 * var(--theme-step));
-    height: calc(var(--theme-step) + 24px);
   }
 }
 

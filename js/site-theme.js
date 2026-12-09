@@ -1,6 +1,5 @@
 (() => {
-  const themes = ['light', 'dark', 'blueprint', 'plum', 'oxblood', 'honey',
-    'pear', 'clay', 'mist', 'paper', 'mango', 'olive'];
+  const themes = ['light', 'dark', 'honey', 'clay', 'mango', 'olive'];
   const storageKey = 'mahanti-theme';
   const root = document.documentElement;
   const defaultTheme = root.dataset.defaultTheme || 'light';
@@ -41,9 +40,7 @@
       option.className = 'theme-option';
       option.dataset.theme = theme;
       option.setAttribute('aria-label', theme[0].toUpperCase() + theme.slice(1));
-      option.style.setProperty('--wide-column', index + 1);
-      option.style.setProperty('--compact-column', index % 6 + 1);
-      option.style.setProperty('--compact-row', Math.floor(index / 6));
+      option.style.setProperty('--theme-column', index + 1);
       option.append(logo.cloneNode(true));
       options.append(option);
     });
@@ -98,7 +95,8 @@
     });
 
     picker.addEventListener('focusout', event => {
-      if (!picker.contains(event.relatedTarget) && picker.hasAttribute('data-open')) {
+      // Safari can blur the trigger without moving focus to the clicked swatch.
+      if (event.relatedTarget && !picker.contains(event.relatedTarget) && picker.hasAttribute('data-open')) {
         setOpen(false, false);
       }
     });
