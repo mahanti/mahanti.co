@@ -250,8 +250,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   
   // Initialize all carousels on the page
-  function initAllCarousels() {
-    const carousels = document.querySelectorAll('.carousel-container');
+  function initAllCarousels(root = document) {
+    const carousels = root.querySelectorAll('.carousel-container');
     carousels.forEach(carousel => {
       initCarousel(carousel);
     });
@@ -264,9 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // SIMPLE IMAGE CAROUSEL
   // ================================
   
-  function initImageCarousels() {
+  function initImageCarousels(root = document) {
     
-    const carousels = document.querySelectorAll('.image-carousel');
+    const carousels = root.querySelectorAll('.image-carousel');
     
     // Debug: let's see what elements are actually in the DOM
     const allDivs = document.querySelectorAll('div');
@@ -380,11 +380,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // INLINE IMAGE ZOOM
   // ================================
 
-  function initInlineImageZoom() {
-    if (document.body.dataset.inlineZoomInitialized === 'true') return;
+  function initInlineImageZoom(scroll, signal) {
+    if (!scroll && document.body.dataset.inlineZoomInitialized === 'true') return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const contentRoot = document.querySelector('.spa-content-container') || document;
+    const contentRoot = scroll || document.querySelector('.spa-content-container') || document;
     const shouldZoomImage = (img) => {
       if (img.closest('.carousel, .chessmono-device, .chessmono-icon-card, .chessmono-app-icon, .chessmono-app-mark')) return false;
       if (img.closest('header, nav, footer, button, .site-logo, .chessmono-picker, .chessmono-app-controls')) return false;
@@ -760,19 +760,20 @@ document.addEventListener('DOMContentLoaded', () => {
     let scrollFrame = 0;
     const shouldCollapseForViewport = (target) => {
       const rect = target.getBoundingClientRect();
-      const viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0;
-      const viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+      const viewport = scroll?.getBoundingClientRect();
+      const viewportWidth = viewport?.width ?? window.innerWidth;
+      const viewportHeight = viewport?.height ?? window.innerHeight;
       const measurableWidth = Math.min(rect.width, viewportWidth);
       const measurableHeight = Math.min(rect.height, viewportHeight);
       if (measurableWidth <= 0 || measurableHeight <= 0) return true;
 
       const visibleWidth = Math.max(
         0,
-        Math.min(rect.right, viewportWidth) - Math.max(rect.left, 0)
+        Math.min(rect.right, viewport?.right ?? viewportWidth) - Math.max(rect.left, viewport?.left ?? 0)
       );
       const visibleHeight = Math.max(
         0,
-        Math.min(rect.bottom, viewportHeight) - Math.max(rect.top, 0)
+        Math.min(rect.bottom, viewport?.bottom ?? viewportHeight) - Math.max(rect.top, viewport?.top ?? 0)
       );
       return (
         visibleWidth / measurableWidth <= dismissVisibleRatio ||
@@ -791,20 +792,35 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     };
 
-    const scrollTargets = new Set([
+    const scrollTargets = scroll ? [scroll] : new Set([
       window,
       document.body,
       document.scrollingElement,
       ...document.querySelectorAll('[data-inline-zoom-scroll-container]')
     ].filter(Boolean));
     scrollTargets.forEach((target) => {
-      target.addEventListener('scroll', handleInlineZoomScroll, { passive: true });
+      target.addEventListener('scroll', handleInlineZoomScroll, { passive: true, signal });
     });
 
-    document.body.dataset.inlineZoomInitialized = 'true';
+    if (signal) {
+      signal.addEventListener('abort', () => {
+        cancelAnimationFrame(scrollFrame);
+        const carouselState = carouselStates.get(activeTarget);
+        if (carouselState) cancelAnimationFrame(carouselState.frame);
+      }, { once: true });
+    } else {
+      document.body.dataset.inlineZoomInitialized = 'true';
+    }
   }
 
   initInlineImageZoom();
+
+  document.querySelector('.case-study-dialog')?.addEventListener('case-study:mount', event => {
+    const { scroll, signal } = event.detail;
+    initAllCarousels(scroll);
+    initImageCarousels(scroll);
+    initInlineImageZoom(scroll, signal);
+  });
 
   // ================================
   // CHESSMONO MINI BOARD

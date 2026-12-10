@@ -1,0 +1,28 @@
+- id: US20220101410A1
+  title: Sensor-based layout generation
+  year: 2020
+  summary: Uses sensor readings from merchant devices to determine their locations and generate a layout of the establishment.
+- id: US11803829B2
+  title: Device-aware communication requests
+  year: 2020
+  summary: Routes requests between merchant devices using information such as each device’s current location and the orders associated with it.
+- id: US11064047B1
+  title: Accessibility of instant application data via associated application
+  year: 2020
+  summary: Carries data from an instant app on one device into the full app when the same user installs it on another device.
+- id: US11823154B2
+  title: Context-based communication requests
+  year: 2020
+  summary: Uses context from a merchant’s devices and orders to decide where a communication request should be sent.
+- id: US20250112985A1
+  title: Integrating customer and/or merchant functionality with discoverable applications
+  year: 2020
+  summary: Makes a specific app feature available through an instant app. An interaction identifies which app to download, and the device’s location helps determine which interface to display.
+- id: USD1021943S1
+  title: Display screen or portion thereof with a graphical user interface
+  year: 2021
+  summary: A design patent for the appearance of a graphical interface on a display screen, as shown in the patent drawings.
+- id: AU2021318866A1
+  title: Embedded application within a buyer application
+  year: 2021
+  summary: Lets a buyer access a specific merchant app feature from within a buyer app and associate a resulting transaction with the buyer’s activity history.
