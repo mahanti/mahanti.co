@@ -158,7 +158,10 @@ if (dialog?.showModal) {
     mounted?.abort();
     mounted = null;
     content.querySelectorAll('video').forEach(video => video.pause());
-    await Promise.allSettled([...panel.getAnimations(), ...scrim.getAnimations()]
+    const backgroundMotion = document.body.getAnimations().filter(animation =>
+      ['transform', 'opacity'].includes(animation.transitionProperty)
+    );
+    await Promise.allSettled([...panel.getAnimations(), ...backgroundMotion]
       .map(animation => animation.finished));
     if (current !== revision) return;
     dialog.close();
