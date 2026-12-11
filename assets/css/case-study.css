@@ -1,41 +1,10 @@
-html {
-  --sheet-duration: 500ms;
-  --sheet-easing: cubic-bezier(0.16, 0, 0.15, 1);
-}
-
-@supports (animation-timing-function: linear(0, 1)) {
-  html {
-    /* Position samples from UIKit’s large page sheet on the iOS 27 simulator. */
-    --sheet-easing: linear(0, .078 5%, .23 10%, .394 15%, .542 20%, .662 25%,
-      .756 30%, .826 35%, .878 40%, .915 45%, .942 50%, .96 55%, .973 60%,
-      .982 65%, .988 70%, .994 80%, .997 90%, 1);
-  }
-}
-
-html:has(.case-study-dialog[open]) {
-  background: #000;
-}
-
-body:has(.case-study-dialog) {
-  transition: background-color 300ms ease, color 300ms ease,
-    transform var(--sheet-duration) var(--sheet-easing),
-    opacity var(--sheet-duration) var(--sheet-easing);
-}
-
-body:has(.case-study-dialog[open]) {
+html:has(.case-study-dialog[open]) body {
   overflow: hidden;
-  border-radius: 16px;
-}
-
-body:has(.case-study-dialog[open]:not([data-closing])) {
-  transform: translateY(-12px) scale(.94);
-  opacity: .8;
 }
 
 .case-study-dialog {
-  --sheet-gutter: 24px;
-  --sheet-close-size: 44px;
-  --sheet-close-top: var(--sheet-gutter);
+  --sheet-offset: translateY(100%);
+  --sheet-duration: 600ms;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -56,6 +25,9 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
 .case-study-scrim {
   position: absolute;
   inset: 0;
+  background: rgb(0 0 0 / 38%);
+  opacity: 1;
+  transition: opacity var(--sheet-duration) ease;
 }
 
 .case-study-panel {
@@ -67,17 +39,28 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
   border-radius: 20px 20px 0 0;
   background: var(--surface-base);
   transform: none;
-  transition: transform var(--sheet-duration) var(--sheet-easing) 32ms;
+  transition: transform var(--sheet-duration) cubic-bezier(0.2, 0.2, 0, 1);
+}
+
+.case-study-dialog[data-closing] {
+  --sheet-duration: 360ms;
 }
 
 .case-study-dialog[data-closing] .case-study-panel {
-  transform: translateY(100%);
-  transition-delay: 0ms;
+  transform: var(--sheet-offset);
+}
+
+.case-study-dialog[data-closing] :is(.case-study-scrim, .case-study-close) {
+  opacity: 0;
 }
 
 @starting-style {
   .case-study-dialog[open] .case-study-panel {
-    transform: translateY(100%);
+    transform: var(--sheet-offset);
+  }
+
+  .case-study-dialog[open] :is(.case-study-scrim, .case-study-close) {
+    opacity: 0;
   }
 }
 
@@ -85,34 +68,22 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
   display: grid;
   place-items: center;
   position: absolute;
-  inset-block-start: var(--sheet-close-top);
-  inset-inline-end: max(var(--sheet-gutter), env(safe-area-inset-right));
-  z-index: 1;
-  width: var(--sheet-close-size);
-  height: var(--sheet-close-size);
+  top: calc(6px + env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #eeeef0;
-  color: rgb(0 0 0 / 70%);
+  background: var(--surface-10);
+  color: var(--text-base);
+  font-family: system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 1;
   cursor: pointer;
-}
-
-.case-study-close::before,
-.case-study-close::after {
-  content: "";
-  grid-area: 1 / 1;
-  width: 16px;
-  height: 2.5px;
-  border-radius: 999px;
-  background: currentColor;
-  transform: rotate(45deg);
-}
-
-.case-study-close::after {
-  transform: rotate(-45deg);
+  transition: opacity var(--sheet-duration) ease;
 }
 
 .case-study-close:hover {
-  background: #e2e2e5;
+  background: var(--surface-30);
 }
 
 .case-study-close:focus-visible {
@@ -128,25 +99,7 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
 
 .case-study-content.spa-content-container {
   max-width: 688px;
-  padding: var(--sheet-gutter) var(--sheet-gutter) max(32px, env(safe-area-inset-bottom));
-}
-
-.case-study-content article > :first-child {
-  margin-block-start: 0;
-  padding-block-start: 0;
-}
-
-@container (width < 800px) {
-  .case-study-content article:not(:has(> section:first-child > img:first-child))::before {
-    content: "";
-    float: inline-end;
-    width: calc(var(--sheet-close-size) + 12px);
-    height: calc(var(--sheet-close-size) + 8px);
-  }
-
-  .case-study-content article > section:first-child:has(> img:first-child) {
-    padding-block-start: calc(var(--sheet-close-size) + 12px);
-  }
+  padding: 24px 24px max(32px, env(safe-area-inset-bottom));
 }
 
 .case-study-content .carousel {
@@ -169,9 +122,9 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
   }
 }
 
-@media (min-width: 1100px) and (pointer: fine) {
+@media (min-width: 1100px) {
   .case-study-dialog {
-    --sheet-close-top: max(24px, env(safe-area-inset-top));
+    --sheet-offset: translateX(100%);
   }
 
   .case-study-panel {
@@ -180,30 +133,26 @@ body:has(.case-study-dialog[open]:not([data-closing])) {
     border-radius: 16px 0 0 16px;
   }
 
+  .case-study-close {
+    top: max(12px, env(safe-area-inset-top));
+  }
+
   .case-study-content.spa-content-container {
     padding-top: max(40px, env(safe-area-inset-top));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body:has(.case-study-dialog[open]:not([data-closing])) {
-    transform: none;
-  }
-
-  body:has(.case-study-dialog),
-  .case-study-dialog .case-study-panel {
+  .case-study-dialog .case-study-panel,
+  .case-study-dialog .case-study-scrim,
+  .case-study-dialog .case-study-close {
     transition: none;
   }
-}
-
-.case-study-scroll:has(.case-study-framed) {
-  padding-block-start: calc(var(--sheet-close-top) + var(--sheet-close-size) + 12px);
 }
 
 .case-study-content.case-study-framed {
   max-width: none;
   height: 100%;
-  min-height: 0;
   padding: 0;
 }
 
