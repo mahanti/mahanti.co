@@ -82,7 +82,6 @@ description: A multidisciplinary designer building delightful solutions to compl
   <script src="/js/embla-auto-scroll.js?v=carousel2"></script>
   <script src="https://unpkg.com/embla-carousel-wheel-gestures/embla-carousel-wheel-gestures.umd.js"></script>
   <script src="/js/medium-zoom.min.js"></script>
-  {% include case-study-assets.html %}
 </head>
 <body class="day home-page">
 <label class="site-haptic-surface" for="site-haptic-switch" style="display:contents" role="presentation">
@@ -102,10 +101,10 @@ description: A multidisciplinary designer building delightful solutions to compl
                 <span class="subtitle hideable">Hi, I’m Arjun, a multidisciplinary designer from Brooklyn. I’m designing Bitcoin and AI products at Block, building iOS apps at my personal studio, and looking for delightful solutions to complex problems.
                 </span>
                 <nav class="header-nav" style="margin-top: 16px;">
-                  <a data-case-study-link href="/work" class="button-link">Work</a>
-                  <a data-case-study-link href="/products" class="button-link">Products</a>
-                  <a data-case-study-link href="/photos" class="button-link">Photos</a>
-                  <a data-case-study-link href="/about" class="button-link">About</a>
+                  <a href="/work" class="button-link">Work</a>
+                  <a href="/products" class="button-link">Products</a>
+                  <a href="/photos" class="button-link">Photos</a>
+                  <a href="/about" class="button-link">About</a>
                 </nav>
               </div>
             </div>
@@ -152,30 +151,30 @@ description: A multidisciplinary designer building delightful solutions to compl
 
           <section class="portfolio-section" data-animate style="--stagger:4">
             <h2 class="portfolio-heading">
-              <a data-case-study-link href="/work" class="section-header-link">Work</a>
+              <a href="/work" class="section-header-link">Work</a>
             </h2>
             <div class="section-content">
-              <a data-case-study-link href="/work/block" class="portfolio-link row">
+              <a href="/work/block" class="portfolio-link row">
                 <span>Block<span class="portfolio-detail"> · Principal Designer, Applied AI</span></span>
                 <span class="portfolio-date">2023 — Present</span>
               </a>
-              <a data-case-study-link data-sheet-frame data-sheet-title="Mango Studios" href="/mangostudios/" class="portfolio-link row">
+              <a href="/mangostudios/" class="portfolio-link row">
                 <span>Mango Studios<span class="portfolio-detail"> · Founder</span></span>
                 <span class="portfolio-date">2022 — Present</span>
               </a>
-              <a data-case-study-link href="/work/angellist" class="portfolio-link row">
+              <a href="/work/angellist" class="portfolio-link row">
                 <span>AngelList<span class="portfolio-detail"> · Senior Product Designer</span></span>
                 <span class="portfolio-date">2022 — 2023</span>
               </a>
-              <a data-case-study-link href="/work/square" class="portfolio-link row">
+              <a href="/work/square" class="portfolio-link row">
                 <span>Square<span class="portfolio-detail"> · Senior Product Designer, Restaurants</span></span>
                 <span class="portfolio-date">2017 — 2022</span>
               </a>
-              <a data-case-study-link href="/work/ando" class="portfolio-link row">
+              <a href="/work/ando" class="portfolio-link row">
                 <span>Ando<span class="portfolio-detail"> · Lead Designer</span></span>
                 <span class="portfolio-date">2016 — 2017</span>
               </a>
-              <a data-case-study-link href="/work/sidecar" class="portfolio-link row">
+              <a href="/work/sidecar" class="portfolio-link row">
                 <span>Sidecar<span class="portfolio-detail"> · Founding Designer</span></span>
                 <span class="portfolio-date">2012 — 2016</span>
               </a>
@@ -184,28 +183,28 @@ description: A multidisciplinary designer building delightful solutions to compl
 
           <section class="portfolio-section" data-animate style="--stagger:5">
             <h2 class="portfolio-heading">
-              <a data-case-study-link href="/products" class="section-header-link">Products</a>
+              <a href="/products" class="section-header-link">Products</a>
             </h2>
             <div class="section-content">
-              <a data-case-study-link href="/products/approach" class="portfolio-link row">
+              <a href="/products/approach" class="portfolio-link row">
                 <span>approach<span class="portfolio-detail"> · Golf products designed for fun, built for performance.</span></span>
               </a>
-              <a data-case-study-link href="/products/zoon" class="portfolio-link row">
+              <a href="/products/zoon" class="portfolio-link row">
                 <span>zoon<span class="portfolio-detail"> · A simple music player for iOS.</span></span>
               </a>
-              <a data-case-study-link data-sheet-frame data-sheet-title="check" href="/check/" class="portfolio-link row">
+              <a href="/check/" class="portfolio-link row">
                 <span>check<span class="portfolio-detail"> · A simple, minimal chess app for iOS and iPad OS.</span></span>
               </a>
-              <a data-case-study-link href="/products/lumos" class="portfolio-link row">
+              <a href="/products/lumos" class="portfolio-link row">
                 <span>lumos<span class="portfolio-detail"> · A custom smart light controller.</span></span>
               </a>
-              <a data-case-study-link href="/products/sudo" class="portfolio-link row">
+              <a href="/products/sudo" class="portfolio-link row">
                 <span>sudo<span class="portfolio-detail"> · Beautiful Sudoku – with a colorful twist.</span></span>
               </a>
-              <a data-case-study-link href="/products/circuit" class="portfolio-link row">
+              <a href="/products/circuit" class="portfolio-link row">
                 <span>circuit<span class="portfolio-detail"> · A stupidly-simple, extremely efficient, HIIT timer.</span></span>
               </a>
-              <a data-case-study-link href="/products/jot" class="portfolio-link row">
+              <a href="/products/jot" class="portfolio-link row">
                 <span>jot<span class="portfolio-detail"> · The fastest app for notes and sketches.</span></span>
               </a>
               <!-- Terraforms hidden for now -->
@@ -215,24 +214,46 @@ description: A multidisciplinary designer building delightful solutions to compl
           <section class="portfolio-section" data-animate style="--stagger:6">
             <h2 class="portfolio-heading">Patents</h2>
             <div class="section-content">
-              {% for patent in site.data.portfolio_patents %}
-              <a data-case-study-link data-patent="{{ patent.id }}" href="https://patents.google.com/patent/{{ patent.id }}/en?inventor=arjun+mahanti&amp;oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
-                <span>{{ patent.id }}<span class="portfolio-detail"> · {{ patent.title | escape }}</span></span>
-                <span class="portfolio-date">{{ patent.year }}</span>
+              <a href="https://patents.google.com/patent/US20220101410A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US20220101410A1<span class="portfolio-detail"> · Sensor-based layout generation</span></span>
+                <span class="portfolio-date">2020</span>
               </a>
-              {% endfor %}
+              <a href="https://patents.google.com/patent/US11803829B2/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11803829B2<span class="portfolio-detail"> · Device-aware communication requests</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US11064047B1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11064047B1<span class="portfolio-detail"> · Accessibility of instant application data via associated application</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US11823154B2/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11823154B2<span class="portfolio-detail"> · Context-based communication requests</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US20250112985A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US20250112985A1<span class="portfolio-detail"> · Integrating customer and/or merchant functionality with discoverable applications</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/USD1021943S1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>USD1021943S1<span class="portfolio-detail"> · Display screen or portion thereof with a graphical user interface</span></span>
+                <span class="portfolio-date">2021</span>
+              </a>
+              <a href="https://patents.google.com/patent/AU2021318866A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>AU2021318866A1<span class="portfolio-detail"> · Embedded application within a buyer application</span></span>
+                <span class="portfolio-date">2021</span>
+              </a>
             </div>
           </section>
 
           <section class="portfolio-section">
             <h2 class="portfolio-heading">
-              <a data-case-study-link href="/photos" class="section-header-link">Photography</a>
+              <a href="/photos" class="section-header-link">Photography</a>
             </h2>
             <div class="section-content">
-              <a data-case-study-link href="/photos/harvest" class="portfolio-link row">
+              <a href="/photos/harvest" class="portfolio-link row">
                 <span>Harvest<span class="portfolio-detail"> · In 2021, I joined winemaker Pascal Carole to document his premier harvest in the Loire Valley.</span></span>
               </a>
-              <a data-case-study-link href="/photos/diamondmine" class="portfolio-link row">
+              <a href="/photos/diamondmine" class="portfolio-link row">
                 <span>Diamond Mine<span class="portfolio-detail"> · Behind the scenes of Ruby Nights recording at the Diamond Mine studio in Queens, NY.</span></span>
               </a>
             </div>
@@ -248,17 +269,6 @@ description: A multidisciplinary designer building delightful solutions to compl
         </div>
     </div>
     
-    {% include case-study-dialog.html %}
-    {% for patent in site.data.portfolio_patents %}
-    <template data-patent-content="{{ patent.id }}">
-      <article data-case-study-content>
-        <h2 class="title">{{ patent.title | escape }}</h2>
-        <p class="subtitle">{{ patent.id }} · {{ patent.year }}</p>
-        <p>{{ patent.summary | escape }}</p>
-        <a class="button-link" href="https://patents.google.com/patent/{{ patent.id }}/en?inventor=arjun+mahanti&amp;oq=arjun+mahanti" target="_blank" rel="noopener noreferrer">Read on Google Patents</a>
-      </article>
-    </template>
-    {% endfor %}
     <script data-site-enhance>
       (() => {
         const root = document.querySelector('[data-animation-controller]');
@@ -281,7 +291,7 @@ description: A multidisciplinary designer building delightful solutions to compl
 
       })();
     </script>
-    <script src="/js/script.js?v=page-sheets"></script>
+    <script src="/js/script.js?v=site-haptics"></script>
 </label>
 </body>
 </html>
