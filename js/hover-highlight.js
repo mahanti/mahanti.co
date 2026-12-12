@@ -2,7 +2,7 @@
   const pointerHover = matchMedia('(hover: hover) and (pointer: fine)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const groupedLinks = 'nav .button-link, .section-content > a.row:not(:has(img, picture, video))';
-  const magnet = { reach: 24, displacement: 3, stretch: 3 };
+  const magnet = { reach: 16, displacement: 1.5, stretch: 1 };
   let active;
 
   function edgePressure(position, size) {
