@@ -1,114 +1,75 @@
 (() => {
+  const root = document.documentElement;
+  if (root.hasAttribute('data-theme-ready')) return;
+  root.setAttribute('data-theme-ready', '');
+
   const themes = ['light', 'dark', 'honey', 'clay', 'mango', 'olive'];
   const storageKey = 'mahanti-theme';
-  const root = document.documentElement;
   const defaultTheme = root.dataset.defaultTheme || 'light';
 
   function applyTheme(theme) {
     root.dataset.siteTheme = themes.includes(theme) ? theme : defaultTheme;
-    document.querySelectorAll('.theme-option').forEach(option => {
-      option.setAttribute('aria-pressed', String(option.dataset.theme === root.dataset.siteTheme));
-    });
   }
 
-  if (!root.hasAttribute('data-theme-ready')) {
-    root.setAttribute('data-theme-ready', '');
+  try {
+    applyTheme(localStorage.getItem(storageKey));
+  } catch {
+    applyTheme(defaultTheme);
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key === storageKey || event.key === null) applyTheme(event.newValue);
+  });
+
+  // The iPhone haptic label wraps the whole page, including its empty space.
+  const content = [
+    'a', 'button', 'input', 'select', 'textarea', 'summary', 'label:not(.site-haptic-surface)',
+    '[contenteditable]', '[tabindex]', '[onclick]', '[role="button"]', '[role="link"]',
+    'img', 'picture', 'svg', 'canvas', 'iframe', 'audio', 'video', 'object', 'embed', 'hr',
+    '.carousel', '.image-carousel', '.inline-zoom-target', '[data-zoomable]', 'dialog'
+  ].join(',');
+
+  function isBackground({ target, clientX, clientY }) {
+    if (!(target instanceof Element) || target.closest(content)) return false;
+
+    // A short line can occupy a full-width block. Only exclude the rendered text.
+    for (const node of target.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || !node.data.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (clientX >= rect.left && clientX <= rect.right &&
+            clientY >= rect.top && clientY <= rect.bottom) return false;
+      }
+    }
+    return true;
+  }
+
+  let start;
+  document.addEventListener('pointerdown', event => {
+    start = event.isPrimary && event.button === 0 && window.getSelection().isCollapsed &&
+      isBackground(event) ? { x: event.clientX, y: event.clientY } : null;
+  }, true);
+
+  function cancelDrag(event) {
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 6) start = null;
+  }
+  document.addEventListener('pointermove', cancelDrag, true);
+  document.addEventListener('pointercancel', () => { start = null; }, true);
+
+  document.addEventListener('click', event => {
+    cancelDrag(event);
+    if (!start) return;
+    start = null;
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || !window.getSelection().isCollapsed || !isBackground(event)) return;
+
+    const next = (themes.indexOf(root.dataset.siteTheme) + 1) % themes.length;
+    applyTheme(themes[next]);
     try {
-      applyTheme(localStorage.getItem(storageKey));
+      localStorage.setItem(storageKey, themes[next]);
     } catch {
-      applyTheme(defaultTheme);
+      // Keep the chosen theme for this page if storage is blocked.
     }
-
-    window.addEventListener('storage', event => {
-      if (event.key === storageKey || event.key === null) applyTheme(event.newValue);
-    });
-  }
-
-  function initThemePicker() {
-    const picker = document.querySelector('[data-theme-picker]');
-    if (!picker || picker.hasAttribute('data-ready')) return;
-    picker.setAttribute('data-ready', '');
-
-    const trigger = picker.querySelector('.theme-trigger');
-    const options = picker.querySelector('.theme-options');
-    const logo = trigger.querySelector('.site-logo');
-    let returningOption;
-
-    themes.forEach((theme, index) => {
-      const option = document.createElement('button');
-      option.type = 'button';
-      option.className = 'theme-option';
-      option.dataset.theme = theme;
-      option.setAttribute('aria-label', theme[0].toUpperCase() + theme.slice(1));
-      option.style.setProperty('--theme-column', index + 1);
-      option.append(logo.cloneNode(true));
-      options.append(option);
-    });
-    applyTheme(root.dataset.siteTheme);
-
-    function setOpen(open, animate) {
-      if (open) {
-        returningOption?.removeAttribute('data-returning');
-        returningOption = undefined;
-      }
-      picker.toggleAttribute('data-motion', animate);
-      picker.toggleAttribute('data-open', open);
-      trigger.setAttribute('aria-expanded', String(open));
-      options.inert = !open;
-    }
-
-    trigger.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse') setOpen(true, true);
-    });
-
-    picker.addEventListener('pointerleave', event => {
-      if (event.pointerType === 'mouse' && !options.contains(document.activeElement) &&
-          picker.hasAttribute('data-open')) setOpen(false, true);
-    });
-
-    trigger.addEventListener('click', event => {
-      const open = picker.hasAttribute('data-open');
-      if (open && event.pointerType === 'mouse') return;
-      setOpen(!open, event.detail > 0);
-    });
-
-    options.addEventListener('click', event => {
-      const option = event.target.closest('.theme-option');
-      if (!option) return;
-      returningOption = option;
-      option.setAttribute('data-returning', '');
-      applyTheme(option.dataset.theme);
-      try {
-        localStorage.setItem(storageKey, option.dataset.theme);
-      } catch {
-        // Theme selection still works when storage is blocked.
-      }
-      trigger.focus({ preventScroll: true });
-      setOpen(false, event.detail > 0);
-    });
-
-    picker.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !picker.hasAttribute('data-open')) return;
-      event.preventDefault();
-      trigger.focus({ preventScroll: true });
-      setOpen(false, false);
-    });
-
-    picker.addEventListener('focusout', event => {
-      // Safari can blur the trigger without moving focus to the clicked swatch.
-      if (event.relatedTarget && !picker.contains(event.relatedTarget) && picker.hasAttribute('data-open')) {
-        setOpen(false, false);
-      }
-    });
-
-    document.addEventListener('pointerdown', event => {
-      if (!picker.contains(event.target) && picker.hasAttribute('data-open')) setOpen(false, true);
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initThemePicker, { once: true });
-  } else {
-    initThemePicker();
-  }
+  });
 })();
