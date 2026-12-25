@@ -91,6 +91,7 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
 // a pause, an interrupted load, a seek or a theme change never drifts.
 function followStudy(video, reduce) {
  const phone=video.parentElement
+ let still=reduce.matches
  const shots={
   '01-rotation':[.32,1.74,3.88,5.14,.048],
   '02-touch':[.32,1.34,3.36,4.39,.060],
@@ -103,7 +104,7 @@ function followStudy(video, reduce) {
  let request=null
  function paint(t){
    const a=ease((t-begin)/(inAt-begin))*ease((end-t)/(end-outAt))
-   phone.style.transform=reduce.matches||a===0?'':'scale('+(1+push*a)+')'
+   phone.style.transform=still||a===0?'':'scale('+(1+push*a)+')'
  }
  function cancel(){
    if(request!==null)video.cancelVideoFrameCallback(request)
@@ -111,7 +112,7 @@ function followStudy(video, reduce) {
  }
  function tick(){
    cancel()
-   if(!video.paused&&!reduce.matches&&video.requestVideoFrameCallback){
+   if(!video.paused&&!still&&video.requestVideoFrameCallback){
      request=video.requestVideoFrameCallback((_,frame)=>{
        request=null
        paint(frame.mediaTime)
@@ -123,20 +124,22 @@ function followStudy(video, reduce) {
  function position(){paint(video.currentTime);tick()}
  const events={playing:tick, pause:position, seeked:position, emptied:reset, ended:reset}
  for(const [type,fn] of Object.entries(events))video.addEventListener(type,fn)
- reduce.addEventListener('change',position)
+ function motion(event){still=event.matches;position()}
+ reduce.addEventListener('change',motion)
  position()
  return ()=>{
    cancel()
    for(const [type,fn] of Object.entries(events))video.removeEventListener(type,fn)
-   reduce.removeEventListener('change',position)
+   reduce.removeEventListener('change',motion)
  }
 }
+ let reduced=reduce.matches
  const tour=story.querySelector('.ck-tour video'),range=story.querySelector('input'),time=story.querySelector('.ck-time'),play=story.querySelector('.ck-play')
  const all=[...story.querySelectorAll('video')],manual=new WeakSet(),views=new Map()
  const folder='{{ folder }}/', stamp='{{ stamp }}'
  const pauseOrResume=v=>{if(v.paused){manual.delete(v);v.play().catch(()=>{})}else{manual.add(v);v.pause()}}
  const resume=v=>{
-   if(!reduce.matches && !document.hidden && !manual.has(v) && (views.get(v)||0)>=.55) v.play().catch(()=>{})
+   if(!reduced && v.paused && !document.hidden && !manual.has(v) && (views.get(v)||0)>=.55) v.play().catch(()=>{})
  }
  // Observe the visible crop of each movie, including the shallow playback shot.
  const observe=new IntersectionObserver(list=>list.forEach(entry=>{
@@ -168,7 +171,16 @@ function followStudy(video, reduce) {
    v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pauseOrResume(v)}})
    observe.observe(v===tour?v.parentElement:v.closest('section'))
  }
- reduce.addEventListener('change',()=>{for(const v of all) if(reduce.matches){v.pause();if(v!==tour)v.load()}else resume(v)})
+ reduce.addEventListener('change',event=>{
+   reduced=event.matches
+   for (const v of all) {
+     if (!reduced) resume(v)
+     else {
+       v.pause()
+       if(v!==tour) v.load()
+     }
+   }
+ })
  document.addEventListener('visibilitychange',()=>{for(const v of all)if(document.hidden)v.pause();else resume(v)})
  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
  function progress(){
