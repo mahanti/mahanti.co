@@ -241,6 +241,25 @@
       "savedHash": "8979d52f"
     },
     {
+      "id": "products-clicker",
+      "path": "/products/clicker",
+      "title": "clicker",
+      "group": "Products",
+      "theme": "light",
+      "image": {
+        "src": "scripts/link-previews/sources/products-clicker-hero.png",
+        "focus": {
+          "x": 0.5,
+          "y": 0.58
+        }
+      },
+      "layout": "type-and-image",
+      "width": 2400,
+      "height": 1260,
+      "version": "f106205132ac",
+      "savedHash": "4399dbac"
+    },
+    {
       "id": "products-approach",
       "path": "/products/approach",
       "title": "Approach",

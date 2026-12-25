@@ -8,7 +8,8 @@
   <script defer src="{{ '/js/site-haptics.js' | relative_url }}?v=tap-surfaces"></script>
   <title>{% if page.title %}{{ site.title | escape }} {{ page.title | escape }}{% else %}{{ site.title | escape }}{% endif %}</title>
   <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | normalize_whitespace | truncate: 160 | escape }}">
-  {% include link-preview.html %}
+  {% if page.noindex %}<meta name="robots" content="noindex">
+  {% endif %}{% include link-preview.html %}
   <link rel="icon" type="image/png" href="/favicon.png">
   <link rel="stylesheet" href="{{ '/assets/css/styles.css' | relative_url }}?v=compact-pills">
   <style>
