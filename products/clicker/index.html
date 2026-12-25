@@ -5,59 +5,37 @@ title: clicker
 excerpt: An iPhone remote for Apple TV built around a circular touchpad.
 ---
 {% assign folder = '/img/products/clicker' %}
+{% assign stamp = '?v=tv-2' %}
 <article id="clicker">
   <section>
     <div class="row">
       <span class="title">clicker</span>
-      <span class="subtitle">I wanted to keep my eyes on the TV. So I gave the touchpad most of the space and tucked the buttons I use most around the edge.</span>
+      <span class="subtitle">An iPhone remote for Apple TV</span>
     </div>
   </section>
   <section>
     <div class="col-8">
-      <img class="ck-hero" alt="App launcher, touchpad and editing views of clicker" src="{{ folder }}/01@2x.png" width="1845" height="1653" data-zoomable>
-      <p class="caption">Swipe to move around, tap the middle to select. When you’re one step away, tap one of the four dots.</p>
+      <img class="ck-hero" alt="App launcher, touchpad and editing views of clicker" src="{{ folder }}/01@2x.png{{ stamp }}" width="1845" height="1653" data-zoomable>
     </div>
   </section>
+  {% assign films = "01-rotation|Rotate the Apple TV and watch it settle back into place,02-touch|Swipe across the touchpad,03-playback|Scrub forward and back,04-apps|Move through the app launcher,05-rearrange|Rearrange controls and add a shortcut" | split: "," %}
+  {% for film in films %}
+    {% assign shot = film | split: "|" %}
+    <section class="ck-study" data-shot="{{ shot.first }}" aria-label="{{ shot.last }}">
+      <div class="ck-phone">
+        <video data-clip="{{ shot.first }}" src="{{ folder }}/detail/{{ shot.first }}.mp4{{ stamp }}" poster="{{ folder }}/detail/{{ shot.first }}.jpg{{ stamp }}"
+          aria-label="{{ shot.last }}" muted loop playsinline preload="none" tabindex="0"></video>
+      </div>
+    </section>
+  {% endfor %}
   <section class="ck-tour">
     <div class="ck-phone">
-      <video muted loop playsinline preload="none" src="{{ folder }}/tour.mp4" poster="{{ folder }}/tour.jpg" aria-label="From finding an Apple TV to pairing, playback, search and customizing the remote" tabindex="0"></video>
+      <video muted loop playsinline preload="none" src="{{ folder }}/tour.mp4{{ stamp }}" poster="{{ folder }}/tour.jpg{{ stamp }}" aria-label="From finding an Apple TV to pairing, playback, search and customizing the remote" tabindex="0"></video>
     </div>
     <div class="ck-transport">
       <button type="button" class="ck-play">Play</button>
-      <input type="range" min="0" value="0" step=".01" max="37.28" aria-label="Walkthrough position">
+      <input type="range" min="0" value="0" step=".01" max="37.0" aria-label="Walkthrough position">
       <span class="ck-time">0:37</span>
-    </div>
-    <p class="caption">The little TV stays with you from the first scan to the first tap. Here’s the whole flow in one take.</p>
-  </section>
-  <section class="ck-reel">
-    <div class="ck-bar">
-      <span class="title">Interactions</span>
-      <button class="ck-size button-link" type="button" aria-pressed="false">Close-ups</button>
-      <button class="ck-prev button-link" aria-label="Previous interaction" type="button">←</button>
-      <button class="ck-next button-link" aria-label="Next interaction" type="button">→</button>
-    </div>
-    <div class="ck-rail" tabindex="0" role="region" aria-label="Five interactions. Scroll horizontally or use the arrow keys.">
-      {% assign reels = "01-rotation|Give the TV a flick and it settles back into place.,02-touch|A trail of particles follows your thumb across the pad.,03-playback|Drag along the top arc to scrub in either direction.,04-apps|Open the grid and slide through your apps.,05-rearrange|Hold a button and drag it around the dial." | split: "," %}
-      {% for clip in reels %}{% assign item = clip | split: '|' %}
-      <figure>
-        <div class="ck-phone">
-          <video muted loop playsinline preload="none" tabindex="0" data-clip="{{ item.first }}" src="{{ folder }}/{{ item.first }}.mp4" poster="{{ folder }}/{{ item.first }}.jpg" aria-label="{{ item.last }}"></video>
-        </div>
-        <figcaption>{{ item.last }}</figcaption>
-      </figure>
-      {% endfor %}
-    </div>
-  </section>
-  <section>
-    <div class="col-8">
-      <img src="{{ folder }}/02@2x.png" width="1844" height="1416" data-zoomable loading="lazy" alt="Light and dark remotes showing apps and tools">
-      <p class="caption">Apps and tools open inside the dial. Your favorite apps and volume controls stay within reach.</p>
-    </div>
-  </section>
-  <section>
-    <div class="col-8">
-      <img src="{{ folder }}/04@2x.png" width="1844" height="1250" data-zoomable loading="lazy" alt="Moving controls, selecting a shortcut and adding search">
-      <p class="caption">Tap an orange dot to add a shortcut. The other buttons slide over to make room.</p>
     </div>
   </section>
 </article>
@@ -76,40 +54,18 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
 #clicker .ck-transport input {min-width:20px;flex:1;appearance:none;height:34px;cursor:pointer;background:linear-gradient(to right,currentColor var(--played,0%),var(--surface-20) var(--played,0%)) center / 100% 3px no-repeat;color:var(--text-70);margin:0}
 #clicker input::-webkit-slider-thumb {appearance:none;width:9px;height:9px;border-radius:50%;background:currentColor}
 #clicker input::-moz-range-thumb {border:0;width:9px;height:9px;border-radius:50%;background:currentColor}
-#clicker .ck-bar {display:flex;gap:6px;align-items:center;margin-bottom:14px}
-#clicker .ck-bar .title {margin:0 auto 0 0}
-#clicker .ck-bar button {background:var(--surface-10);padding:7px 12px;border-radius:99px;line-height:20px;transition:transform .18s ease,background .18s}
-#clicker .ck-bar button:hover {background:var(--surface-20)}
-#clicker .ck-bar button:active {transform:scale(.93)}
-#clicker .ck-bar button[aria-pressed=true] {color:var(--surface-base);background:var(--text-base)}
-#clicker .ck-bar button[disabled] {opacity:.32;cursor:auto}
-#clicker .ck-rail {--w:min(84vw,350px,37svh);--g:clamp(32px,7vw,128px);width:100vw;margin-left:calc(50% - 50vw);display:flex;align-items:flex-start;gap:var(--g);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px max(0px,calc(50vw - var(--w) / 2));box-sizing:border-box}
-#clicker .ck-rail::-webkit-scrollbar {display:none}
-#clicker figure {width:var(--w);margin:0;flex:none;scroll-snap-align:center}
-#clicker figcaption {text-align:center;max-width:245px;margin:13px auto 0;text-wrap:balance;color:var(--text-70)}
-#clicker .is-detail .ck-rail {--w:min(84vw,510px,65svh);--g:clamp(28px,4vw,64px)}
-/* The MP4s include the full bezel. Replace only the outside matte with
-   the transparent hardware and shadow so all page themes show through. */
-#clicker .ck-reel video {inset:0;width:100%;height:100%;border-radius:0;clip-path:inset(4% 8% round 15% / 7.67%)}
-#clicker .ck-reel .ck-phone:has(video:focus-visible) {outline:2px solid currentColor;outline-offset:2px}
-#clicker .is-detail .ck-phone {aspect-ratio:1;overflow:hidden}
-#clicker .is-detail .ck-phone::after {width:108%;height:211.2%;inset:auto auto -3.06667% -4%}
-#clicker .is-detail video {clip-path:inset(0 4.64% 5.38% round 0 0 16.2% 16.2%)}
-#clicker .is-detail .ck-phone:has([data-clip="01-rotation"])::after {top:-3.06667%;bottom:auto}
-#clicker .is-detail [data-clip="01-rotation"] {clip-path:inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0)}
-#clicker .ck-tour p {margin-top:20px}
-@media(max-width:680px){#clicker .ck-bar button{padding:7px 11px}#clicker .ck-rail{--g:4vw;--w:min(76vw,37svh)}#clicker .ck-tour .ck-phone{width:min(96%,41svh)}}
-@media(min-width:900px){
-  #clicker .ck-rail {
-    --w:min(27vw,350px,37svh);
-    --g:min(5vw,96px);
-    --strip:calc(3 * var(--w) + 2 * var(--g));
-    width:var(--strip);
-    margin-left:calc((100% - var(--strip)) / 2);
-    padding-inline:0;
-  }
-  #clicker .is-detail .ck-rail {--w:min(29vw,510px,64svh);--g:min(3vw,48px)}
-}
+/* Each study spans the same column as the opening image. The recording
+   includes the bezel, with the original transparent shadow over the page. */
+#clicker .ck-study {width:100%; overflow:hidden; position:relative; margin-block:clamp(68px,11vw,126px)}
+#clicker .ck-study .ck-phone {aspect-ratio:1;overflow:hidden}
+#clicker .ck-study video {inset:0;width:100%;height:100%;border-radius:0;clip-path:inset(0 4.64% 5.38% round 0 0 16.2% 16.2%)}
+#clicker .ck-study .ck-phone::after {width:108%;height:211.2%;inset:auto auto -3.06667% -4%}
+#clicker [data-shot="01-rotation"] .ck-phone::after {top:-3.06667%;bottom:auto}
+#clicker [data-shot="01-rotation"] video {clip-path:inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0)}
+#clicker [data-shot="03-playback"] {aspect-ratio:2.46}
+#clicker .ck-study:has(video:focus-visible) {outline:2px solid currentColor;outline-offset:4px}
+#clicker .ck-tour {margin-block:76px 30px}
+@media(max-width:680px){#clicker .ck-tour .ck-phone{width:min(96%,41svh)}}
 </style>
 <script>
 (() => {
@@ -118,26 +74,32 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
  story.dataset.active='true'
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const tour=story.querySelector('.ck-tour video'),range=story.querySelector('input'),time=story.querySelector('.ck-time'),play=story.querySelector('.ck-play')
- const reel=story.querySelector('.ck-reel'),rail=reel.querySelector('.ck-rail'),size=reel.querySelector('.ck-size'),prev=reel.querySelector('.ck-prev'),next=reel.querySelector('.ck-next')
- const clips=[...reel.querySelectorAll('video')],all=[tour,...clips],manual=new WeakSet(),views=new Map()
- const folder='{{ folder }}/'
- const pauseOrResume=v=>{ if(v.paused){manual.delete(v);v.play().catch(()=>{})}else{manual.add(v);v.pause()} }
+ const all=[...story.querySelectorAll('video')],manual=new WeakSet(),views=new Map()
+ const folder='{{ folder }}/', stamp='{{ stamp }}'
+ const pauseOrResume=v=>{if(v.paused){manual.delete(v);v.play().catch(()=>{})}else{manual.add(v);v.pause()}}
+ const resume=v=>{
+   if(!reduce.matches && !document.hidden && !manual.has(v) && (views.get(v)||0)>=.55) v.play().catch(()=>{})
+ }
+ // Observe the visible crop of each movie, including the shallow playback shot.
  const observe=new IntersectionObserver(list=>list.forEach(entry=>{
-    const v=entry.target
-    views.set(v,entry.intersectionRatio)
-    if (entry.intersectionRatio<.36) v.pause()
-    else if(!reduce.matches&&!manual.has(v)&&entry.intersectionRatio>=.58)v.play().catch(()=>{})
- }),{threshold:[0,.36,.58,.9]})
+   const v=entry.target.querySelector('video')
+   const ratio=entry.intersectionRect.height / Math.max(1,Math.min(entry.boundingClientRect.height,window.innerHeight))
+   views.set(v,ratio)
+   if(ratio<.3) v.pause()
+   else resume(v)
+ }),{threshold:Array.from({length:21},(_,i)=>i*.05)})
  function chooseAppearance(){
    const dark=['dark','olive','honey'].includes(document.documentElement.dataset.siteTheme)
-   story.querySelector('.ck-hero').src=folder+(dark?'01-dark':'01')+'@2x.png'
-   for (const v of clips) {
-     const name=v.dataset.clip+(dark?'-dark':'')
-     const url=folder+(reel.classList.contains('is-detail')?'detail/':'')+name
-     if(v.getAttribute('src')===url+'.mp4')continue
-     v.poster=url+'.jpg'
-     v.src=url+'.mp4'
-     if ((views.get(v)||0)>=.58&&!manual.has(v)&&!reduce.matches)v.play().catch(()=>{})
+   const hero=story.querySelector('.ck-hero')
+   const target=folder+(dark?'01-dark':'01')+'@2x.png'+stamp
+   if(hero.getAttribute('src')!==target) hero.src=target
+   for (const v of all) {
+     if(v===tour)continue
+     const url=folder+'detail/'+v.dataset.clip+(dark?'-dark':'')
+     if(v.getAttribute('src')===url+'.mp4'+stamp)continue
+     v.poster=url+'.jpg'+stamp
+     v.src=url+'.mp4'+stamp
+     resume(v)
    }
  }
  chooseAppearance()
@@ -145,12 +107,13 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
  for(const v of all){
    v.addEventListener('click',()=>pauseOrResume(v))
    v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pauseOrResume(v)}})
-   observe.observe(v)
+   observe.observe(v===tour?v.parentElement:v.closest('section'))
  }
- reduce.addEventListener('change',()=>{for (const v of all) if(reduce.matches) v.pause();else if((views.get(v)||0)>=.58&&!manual.has(v))v.play().catch(()=>{})})
+ reduce.addEventListener('change',()=>{for(const v of all) if(reduce.matches)v.pause();else resume(v)})
+ document.addEventListener('visibilitychange',()=>{for(const v of all)if(document.hidden)v.pause();else resume(v)})
  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
  function progress(){
-   const d=tour.duration||37.28
+   const d=tour.duration||37.0
    range.max=d; range.value=tour.currentTime;range.style.setProperty('--played',(100*tour.currentTime/d)+'%')
    range.setAttribute('aria-valuetext',clock(tour.currentTime)+' of '+clock(d))
    time.textContent=clock(d)
@@ -161,23 +124,5 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
  tour.addEventListener('pause',()=>play.textContent='Play')
  play.addEventListener('click',()=>pauseOrResume(tour))
  range.addEventListener('input',()=>{tour.currentTime=+range.value;progress()})
- const step=()=>rail.children[1].getBoundingClientRect().left-rail.children[0].getBoundingClientRect().left
- const limit=()=>Math.round((rail.scrollWidth-rail.clientWidth)/step())
- const current=()=>Math.max(0,Math.min(limit(),Math.round(rail.scrollLeft/step())))
- const state=()=>{prev.disabled=current()===0;next.disabled=current()===limit()}
- const go=(index,animated=true)=>rail.scrollTo({left:Math.max(0,Math.min(limit(),index))*step(),behavior:animated&&!reduce.matches?'smooth':'instant'})
- prev.onclick=()=>go(current()-1)
- next.onclick=()=>go(current()+1)
- rail.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(current()+(e.key==='ArrowRight'?1:-1))}}
- rail.addEventListener('scroll',state,{passive:true})
- new ResizeObserver(state).observe(rail)
- size.onclick=()=>{
-   const i=current(),active=reel.classList.toggle('is-detail')
-   size.setAttribute('aria-pressed',active)
-   chooseAppearance()
-   go(i,false)
-   state()
- }
- state()
 })()
 </script>
