@@ -5,7 +5,7 @@ title: clicker
 excerpt: An iPhone remote for Apple TV built around a circular touchpad.
 ---
 {% assign folder = '/img/products/clicker' %}
-{% assign stamp = '?v=tv-2' %}
+{% assign stamp = '?v=stage-3' %}
 <article id="clicker">
   <section>
     <div class="row">
@@ -54,16 +54,30 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
 #clicker .ck-transport input {min-width:20px;flex:1;appearance:none;height:34px;cursor:pointer;background:linear-gradient(to right,currentColor var(--played,0%),var(--surface-20) var(--played,0%)) center / 100% 3px no-repeat;color:var(--text-70);margin:0}
 #clicker input::-webkit-slider-thumb {appearance:none;width:9px;height:9px;border-radius:50%;background:currentColor}
 #clicker input::-moz-range-thumb {border:0;width:9px;height:9px;border-radius:50%;background:currentColor}
-/* Each study spans the same column as the opening image. The recording
-   includes the bezel, with the original transparent shadow over the page. */
-#clicker .ck-study {width:100%; overflow:hidden; position:relative; margin-block:clamp(68px,11vw,126px)}
-#clicker .ck-study .ck-phone {aspect-ratio:1;overflow:hidden}
+/* One open edge per phone, except the middle-of-device transport macro.
+   Only the quiet end of a screen falls away into the surrounding page. */
+#clicker .ck-study {
+ width:100%; overflow:clip;display:flow-root; position:relative; margin-block:clamp(68px,11vw,126px);
+ aspect-ratio:1; mask-image:linear-gradient(to bottom, transparent, black 4%, black);
+}
+#clicker .ck-study .ck-phone {position:absolute; inset:0 0 auto; aspect-ratio:1; overflow:clip; transform-origin:50% 45%}
 #clicker .ck-study video {inset:0;width:100%;height:100%;border-radius:0;clip-path:inset(0 4.64% 5.38% round 0 0 16.2% 16.2%)}
 #clicker .ck-study .ck-phone::after {width:108%;height:211.2%;inset:auto auto -3.06667% -4%}
+#clicker [data-shot="01-rotation"] {aspect-ratio:100/96;mask-image:linear-gradient(black 87%,transparent)}
+#clicker [data-shot="01-rotation"] .ck-phone {transform-origin:50% 42%}
 #clicker [data-shot="01-rotation"] .ck-phone::after {top:-3.06667%;bottom:auto}
 #clicker [data-shot="01-rotation"] video {clip-path:inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0)}
-#clicker [data-shot="03-playback"] {aspect-ratio:2.46}
-#clicker .ck-study:has(video:focus-visible) {outline:2px solid currentColor;outline-offset:4px}
+#clicker [data-shot="03-playback"] {aspect-ratio:100/43;mask-image:linear-gradient(transparent,black 9%,black 49%,transparent 100%)}
+#clicker [data-shot="03-playback"] .ck-phone {transform-origin:50% 12%}
+#clicker [data-shot="05-rearrange"] {aspect-ratio:100/84;mask-image:linear-gradient(transparent,black 14%)}
+#clicker [data-shot="05-rearrange"] .ck-phone {transform-origin:50% 63%;margin-top:-16%}
+#clicker .ck-study:has(video:focus-visible) {outline:2px solid currentColor;outline-offset:-2px}
+@media(max-width:520px){
+ #clicker [data-shot="01-rotation"] {aspect-ratio:100/93;mask-image:linear-gradient(black 91%,transparent)}
+ #clicker [data-shot="03-playback"] {aspect-ratio:100/48;mask-image:linear-gradient(transparent,black 8%, black 48%,transparent)}
+ #clicker [data-shot="05-rearrange"] {aspect-ratio:100/80}
+ #clicker [data-shot="05-rearrange"] .ck-phone {margin-top:-20%}
+}
 #clicker .ck-tour {margin-block:76px 30px}
 @media(max-width:680px){#clicker .ck-tour .ck-phone{width:min(96%,41svh)}}
 </style>
@@ -73,6 +87,50 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
  if (!story || story.dataset.active) return
  story.dataset.active='true'
  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+// The handset and the screen travel together. Read from media time so that
+// a pause, an interrupted load, a seek or a theme change never drifts.
+function followStudy(video, reduce) {
+ const phone=video.parentElement
+ const shots={
+  '01-rotation':[.32,1.74,3.88,5.14,.048],
+  '02-touch':[.32,1.34,3.36,4.39,.060],
+  '03-playback':[.28,1.30,5.54,6.56,.068],
+  '04-apps':[.56,1.78,5.94,6.82,.046],
+  '05-rearrange':[.37,1.83,9.42,10.64,.054]
+ }
+ const [begin,inAt,outAt,end,push]=shots[video.dataset.clip]
+ const ease=t=>{let u=Math.max(0,Math.min(1,t));return u*u*(3-2*u)}
+ let request=null
+ function paint(t){
+   const a=ease((t-begin)/(inAt-begin))*ease((end-t)/(end-outAt))
+   phone.style.transform=reduce.matches||a===0?'':'scale('+(1+push*a)+')'
+ }
+ function cancel(){
+   if(request!==null)video.cancelVideoFrameCallback(request)
+   request=null
+ }
+ function tick(){
+   cancel()
+   if(!video.paused&&!reduce.matches&&video.requestVideoFrameCallback){
+     request=video.requestVideoFrameCallback((_,frame)=>{
+       request=null
+       paint(frame.mediaTime)
+       tick()
+     })
+   }
+ }
+ function reset(){cancel();paint(0)}
+ function position(){paint(video.currentTime);tick()}
+ const events={playing:tick, pause:position, seeked:position, emptied:reset, ended:reset}
+ for(const [type,fn] of Object.entries(events))video.addEventListener(type,fn)
+ reduce.addEventListener('change',position)
+ position()
+ return ()=>{
+   cancel()
+   for(const [type,fn] of Object.entries(events))video.removeEventListener(type,fn)
+   reduce.removeEventListener('change',position)
+ }
+}
  const tour=story.querySelector('.ck-tour video'),range=story.querySelector('input'),time=story.querySelector('.ck-time'),play=story.querySelector('.ck-play')
  const all=[...story.querySelectorAll('video')],manual=new WeakSet(),views=new Map()
  const folder='{{ folder }}/', stamp='{{ stamp }}'
@@ -105,11 +163,12 @@ excerpt: An iPhone remote for Apple TV built around a circular touchpad.
  chooseAppearance()
  new MutationObserver(chooseAppearance).observe(document.documentElement,{attributes:true,attributeFilter:['data-site-theme']})
  for(const v of all){
+   if(v!==tour)followStudy(v,reduce)
    v.addEventListener('click',()=>pauseOrResume(v))
    v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pauseOrResume(v)}})
    observe.observe(v===tour?v.parentElement:v.closest('section'))
  }
- reduce.addEventListener('change',()=>{for(const v of all) if(reduce.matches)v.pause();else resume(v)})
+ reduce.addEventListener('change',()=>{for(const v of all) if(reduce.matches){v.pause();if(v!==tour)v.load()}else resume(v)})
  document.addEventListener('visibilitychange',()=>{for(const v of all)if(document.hidden)v.pause();else resume(v)})
  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0')
  function progress(){
