@@ -111,7 +111,6 @@
           document.body.innerHTML = `
             <div style="padding: 2rem; text-align: center;">
               <h1>Page Not Found</h1>
-              <p>The page you're looking for doesn't exist.</p>
               <a href="/">Go Home</a>
             </div>
           `;
@@ -125,16 +124,8 @@
   <div style="display: flex; justify-content: center; align-items: center; height: 100vh;" data-animate>
     <div style="text-align: center;">
       <h2>Loading...</h2>
-      <p>Redirecting to the requested page...</p>
     </div>
   </div>
-  <hr class="divider">
-  <footer class="site-footer" data-animate style="--stagger:8">
-    <div class="col-8 row">
-      <span class="subtitle footer-time-left">© <span data-year>2025</span> Arjun Mahanti</span>
-      <span class="subtitle footer-time-right" data-time><span class="hours">--</span>:<span class="minutes">--</span>:<span class="seconds">--</span></span>
-    </div>
-  </footer>
   <script data-site-enhance>
     (() => {
       const root = document.querySelector('[data-animation-controller]');
