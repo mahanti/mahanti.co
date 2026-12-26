@@ -1308,3 +1308,21 @@ a.section-header-link > .title {
     transition: none;
   }
 }
+
+/* Keep consecutive gallery items close without changing title or navigation spacing. */
+.spa-content-container section:has(:is(img, video, svg, canvas)):has(+ section :is(img, video, svg, canvas)),
+.spa-content-container img:has(+ img):not(.carousel-image) {
+  margin-bottom: 20px;
+}
+
+.spa-content-container .image-link.row:has(.title) {
+  padding-bottom: 20px;
+}
+
+.spa-content-container .image-link.row > .title:last-child {
+  margin-bottom: 0;
+}
+
+.spa-content-container .image-carousel {
+  display: block;
+}
