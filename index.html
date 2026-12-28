@@ -93,7 +93,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   const button = document.querySelector('button');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = !reduced.matches;
-  let index = -1, target = -1, revision = 0, timer;
+  let index = -1, pending = 0, projected = -1, timer;
   const cache = new Map();
   function load(i) {
     if (!cache.has(i)) {
@@ -116,21 +116,28 @@ description: A multidisciplinary designer building delightful solutions to compl
   function schedule() {
     clearTimeout(timer);
     button.textContent = playing ? 'Pause' : 'Play';
-    if (playing && !document.hidden && target === index) timer = setTimeout(() => change(1), 3000);
+    if (playing && !document.hidden && !pending) timer = setTimeout(() => change(1), 3000);
   }
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
   const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
-  // Advance from the requested slide even while its image is decoding.
-  // Only the newest request can replace the frame or restart autoplay.
-  async function change(step, manual = false) {
-    const request = ++revision;
+  const count = slides.length;
+  const wrap = i => (i + count) % count;
+  // Start downloads together, then present every click in order. Never wait
+  // for the bounce to finish before presenting the next decoded image.
+  let queue = Promise.resolve();
+  function change(step, manual = false) {
     clearTimeout(timer);
     if (manual) sound?.('tap', { theme: 'press' });
-    const count = slides.length;
-    const wrap = i => (i + count) % count;
-    const interrupted = frame.getAnimations().length > 0 || target !== index;
+    projected = wrap(projected + step);
+    load(projected);
+    pending++;
     frame.getAnimations().forEach(animation => animation.cancel());
+    queue = queue.then(() => present(step, manual));
+  }
+
+  async function present(step, manual) {
+    let target = index;
     for (let tries = 0; tries < count; tries++) {
       target = wrap(target + step);
       if (target === index) break;
@@ -139,28 +146,29 @@ description: A multidisciplinary designer building delightful solutions to compl
       if (!slides[target].embed) {
         try { await image.decode(); }
         catch {
-          if (request !== revision) return;
           cache.delete(target);
           continue;
         }
       }
-      if (request !== revision) return;
       const old = frame.firstChild;
-      if (old && !manual && !interrupted && !reduced.matches) {
+      if (old && !manual && pending === 1 && !reduced.matches) {
         const exit = frame.animate([open, closed], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)' });
         await exit.finished.catch(() => {});
-        if (request !== revision) return;
       }
+      await new Promise(requestAnimationFrame);
+      frame.getAnimations().forEach(animation => animation.cancel());
       index = target;
       frame.href = slides[index].href;
       stage.classList.toggle('arriving', !old);
       frame.replaceChildren(image);
-      if (old && !reduced.matches) {
-        frame.animate([closed, open], { duration: interrupted ? 150 : 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+      if (old && pending === 1 && !reduced.matches) {
+        frame.animate([closed, open], { duration: manual ? 180 : 420, easing: 'cubic-bezier(.22,1,.36,1)' });
       }
       break;
     }
-    target = index;
+    pending--;
+    if (pending) return;
+    projected = index;
     const nearby = new Set([index, wrap(index - 1), wrap(index + 1), wrap(index + 2), wrap(index + 3)]);
     for (const key of cache.keys()) if (!nearby.has(key)) cache.delete(key);
     for (const key of nearby) if (key !== index) load(key);
