@@ -1,0 +1,133 @@
+---
+title: Arjun Mahanti
+---
+<!doctype html>
+<html lang="en">
+<head>
+{% include link-preview.html %}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arjun Mahanti</title>
+<style>
+  body { margin: 0; font: 500 15px system-ui; letter-spacing: -.03em; color: #222; }
+  main { height: 100dvh; display: grid; place-items: center; touch-action: pinch-zoom; user-select: none; }
+  img { display: block; max-width: min(640px, 100vw - 48px); max-height: calc(100dvh - 160px);
+    clip-path: inset(0 round 36px); pointer-events: none; }
+  nav { position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; background: #f4f4f4; border-radius: 50px; padding: 0 6px 0 18px; white-space: nowrap; }
+  a { color: inherit; text-decoration: none; }
+  nav a + a { color: #666; margin-left: 14px; }
+  nav a:hover { text-decoration: underline; }
+  button { background: none; border: none; width: 40px; height: 44px; cursor: pointer; color: inherit; }
+  button::before { content: ''; display: inline-block; border-inline: 3px solid; width: 4px; height: 12px; vertical-align: middle; }
+  button[aria-label="Play"]::before { width: 0; height: 0; border: 7px solid transparent; border-left: 11px solid; border-right: none; }
+</style>
+</head>
+<body>
+<main><a id="frame" draggable="false"></a></main>
+<nav><a href="/">Arjun Mahanti</a><a id="project"></a><button aria-label="Pause"></button></nav>
+<script type="module">
+  const slides = {{ site.data.swipe | jsonify }};
+  for (let i = slides.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [slides[i], slides[j]] = [slides[j], slides[i]];
+  }
+
+  const frame = document.querySelector('#frame');
+  const project = document.querySelector('#project');
+  const button = document.querySelector('button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reduced.matches;
+  let index = -1, busy = false, timer;
+  const cache = new Map();
+  function load(i) {
+    if (!cache.has(i)) {
+      const image = new Image();
+      image.alt = slides[i].title;
+      image.src = slides[i].src;
+      cache.set(i, image);
+    }
+    return cache.get(i);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    button.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    if (playing && !document.hidden && !busy) timer = setTimeout(() => change(1), 3000);
+  }
+
+  const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
+  const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
+  async function change(step) {
+    if (busy) return;
+    busy = true;
+    clearTimeout(timer);
+    const count = slides.length;
+    let next = index;
+    for (let tries = 0; tries < count; tries++) {
+      next = (next + step + count) % count;
+      const image = load(next);
+      try { await image.decode(); } catch { cache.delete(next); continue; }
+      const old = frame.firstChild;
+      if (old && !reduced.matches) {
+        await old.animate([open, closed], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished;
+      }
+      index = next;
+      frame.href = project.href = slides[index].href;
+      project.textContent = slides[index].title;
+      frame.replaceChildren(image);
+      image.getAnimations().forEach(animation => animation.cancel());
+      for (const key of cache.keys()) if (key !== index) cache.delete(key);
+      load((index + 1) % count);
+      load((index + count - 1) % count);
+      if (!reduced.matches) {
+        await image.animate([closed, open], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }).finished;
+      }
+      break;
+    }
+    busy = false;
+    schedule();
+  }
+
+  button.onclick = () => { playing = !playing; schedule(); };
+  document.addEventListener('visibilitychange', schedule);
+  const dominant = (x, y) => Math.abs(x) > Math.abs(y) ? x : y;
+  let sum = 0, last = -Infinity, locked = false;
+  window.addEventListener('wheel', event => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    const delta = dominant(event.deltaX, event.deltaY) * (event.deltaMode ? 16 : 1);
+    if (event.timeStamp - last > 160) { locked = false; sum = 0; }
+    last = event.timeStamp;
+    if (locked || busy) return;
+    sum = sum * delta < 0 ? delta : sum + delta;
+    if (Math.abs(sum) >= 24) { locked = true; change(Math.sign(sum)); }
+  }, { passive: false });
+
+  const stage = document.querySelector('main');
+  let start, swiped;
+  stage.onpointerdown = event => {
+    start = event;
+    swiped = false;
+    event.target.setPointerCapture(event.pointerId);
+  };
+  stage.onpointerup = event => {
+    if (start?.pointerId !== event.pointerId) return;
+    const delta = dominant(start.clientX - event.clientX, start.clientY - event.clientY);
+    swiped = Math.abs(delta) >= 48;
+    if (swiped) change(Math.sign(delta));
+  };
+  stage.onclick = event => {
+    if (swiped && event.detail) event.preventDefault();
+    else if (event.target === stage) change(1);
+  };
+  window.onkeydown = event => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    if (['ArrowRight', 'ArrowDown'].includes(event.key)) change(1);
+    if (['ArrowLeft', 'ArrowUp'].includes(event.key)) change(-1);
+  };
+  change(1);
+</script>
+</body>
+</html>
