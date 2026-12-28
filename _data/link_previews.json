@@ -65,6 +65,27 @@
       }
     },
     {
+      "id": "original",
+      "path": "/original",
+      "title": "Arjun Mahanti",
+      "group": "Pages",
+      "theme": "dark",
+      "image": {
+        "sheet": [
+          "scripts/link-previews/sources/home-proto-stage.jpg",
+          "scripts/link-previews/sources/home-square-kds.jpg",
+          "scripts/link-previews/sources/home-approach.png",
+          "scripts/link-previews/sources/home-zoon.png"
+        ],
+        "columns": 2
+      },
+      "layout": "image-only",
+      "width": 2400,
+      "height": 1260,
+      "version": "c9ca398e3417",
+      "savedHash": "1c358081"
+    },
+    {
       "id": "about",
       "path": "/about",
       "title": "About",

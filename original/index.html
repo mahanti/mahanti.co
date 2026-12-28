@@ -1,0 +1,298 @@
+---
+description: A multidisciplinary designer building delightful solutions to complex problems.
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="robots" content="noindex">
+  <script defer src="/js/hover-highlight.js?v=compact-pills"></script>
+  <script type="module" src="/js/lisse-images.js"></script>
+  <meta charset="utf-8">
+  {% include site-theme.html %}
+  <script src="/js/site-clock.js?v=theme-picker"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script defer src="{{ '/js/site-haptics.js' | relative_url }}?v=tap-surfaces"></script>
+  <title>Arjun Mahanti</title>
+  <meta name="description" content="A multidisciplinary designer building delightful solutions to complex problems.">
+  {% include link-preview.html %}
+  <link rel="stylesheet" href="/assets/css/styles.css?v=compact-pills">
+  <style>
+    [data-animate] {
+      --stagger: 0;
+      --delay: 120ms;
+      --start: 0ms;
+      animation: fade-in-up 0.6s both;
+      animation-delay: calc(var(--stagger) * var(--delay) + var(--start));
+    }
+    [data-animation-controller="false"] [data-animate] {
+      animation: none;
+    }
+    @keyframes fade-in-up {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-animate] { animation: none; }
+    }
+    .footer-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    footer.site-footer {
+      padding: 24px 0;
+      display: block;
+      color: var(--text-subtle, #777);
+      width: 100%;
+    }
+    .site-footer .col-8.row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .footer-time-left {
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    .site-footer .subtitle {
+      opacity: 0.3;
+      margin: 0;
+    }
+    .grid.page-content {
+      padding-bottom: 24px;
+    }
+    .footer-time-left,
+    .footer-time-right,
+    .footer-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .footer-time-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+  </style>
+  <script src="/js/min.script.js"></script>
+  <script src="https://unpkg.com/embla-carousel@8.6.0/embla-carousel.umd.js"></script>
+  <script src="/js/embla-auto-scroll.js?v=carousel2"></script>
+  <script src="https://unpkg.com/embla-carousel-wheel-gestures/embla-carousel-wheel-gestures.umd.js"></script>
+  <script src="/js/medium-zoom.min.js"></script>
+</head>
+<body class="day home-page">
+<label class="site-haptic-surface" for="site-haptic-switch" style="display:contents" role="presentation">
+
+
+
+
+    <div class="grid page-content animate-page" data-animation-controller="true">
+        <!-- Static Header with Navigation -->
+        <header id="nav" class="static-header" data-animate style="--stagger:1">
+            <div class="col-8 row">
+              <div class="header-top">
+                {% include home-logo.html %}
+              </div>
+              <div class="header-home-content mb-24">
+                <a href="/" id="name" class="title">Arjun Mahanti</a>
+                <span class="subtitle hideable">Hi, I’m Arjun, a multidisciplinary designer from Brooklyn. I’m designing Bitcoin and AI products at Block, building iOS apps at my personal studio, and looking for delightful solutions to complex problems.
+                </span>
+                <nav class="header-nav" style="margin-top: 16px;">
+                  <a href="/work" class="button-link">Work</a>
+                  <a href="/products" class="button-link">Products</a>
+                  <a href="/photos" class="button-link">Photos</a>
+                  <a href="/about" class="button-link">About</a>
+                </nav>
+              </div>
+            </div>
+        </header>
+
+        <!-- Content Container -->
+        <div id="spa-content" class="spa-content-container" data-animate style="--stagger:2">
+          <div class="embla embla-auto carousel home-carousel mb-24" data-animate style="--stagger:3">
+            <div class="wrapper">
+              <div class="carousel-slide">
+                <img src="/img/carousel/01.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <iframe class="mango-card" data-lisse src="/mangostudios/?embed" title="Play with the Mango Studios letters" width="1200" height="800" loading="lazy"></iframe>
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/10.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/02.png" class="image-border" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/03.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/08.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/04.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/07.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/05.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+              <div class="carousel-slide">
+                <img src="/img/carousel/06.jpg" width="1200" height="800" loading="eager" decoding="async" alt="">
+              </div>
+            </div>
+          </div>
+
+          <hr class="divider portfolio-divider">
+
+          <section class="portfolio-section" data-animate style="--stagger:4">
+            <h2 class="portfolio-heading">
+              <a href="/work" class="section-header-link">Work</a>
+            </h2>
+            <div class="section-content">
+              <a href="/work/block" class="portfolio-link row">
+                <span>Block<span class="portfolio-detail"> · Principal Designer, Applied AI</span></span>
+                <span class="portfolio-date">2023 — Present</span>
+              </a>
+              <a href="/mangostudios/" class="portfolio-link row">
+                <span>Mango Studios<span class="portfolio-detail"> · Founder</span></span>
+                <span class="portfolio-date">2022 — Present</span>
+              </a>
+              <a href="/work/angellist" class="portfolio-link row">
+                <span>AngelList<span class="portfolio-detail"> · Senior Product Designer</span></span>
+                <span class="portfolio-date">2022 — 2023</span>
+              </a>
+              <a href="/work/square" class="portfolio-link row">
+                <span>Square<span class="portfolio-detail"> · Senior Product Designer, Restaurants</span></span>
+                <span class="portfolio-date">2017 — 2022</span>
+              </a>
+              <a href="/work/ando" class="portfolio-link row">
+                <span>Ando<span class="portfolio-detail"> · Lead Designer</span></span>
+                <span class="portfolio-date">2016 — 2017</span>
+              </a>
+              <a href="/work/sidecar" class="portfolio-link row">
+                <span>Sidecar<span class="portfolio-detail"> · Founding Designer</span></span>
+                <span class="portfolio-date">2012 — 2016</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="portfolio-section" data-animate style="--stagger:5">
+            <h2 class="portfolio-heading">
+              <a href="/products" class="section-header-link">Products</a>
+            </h2>
+            <div class="section-content">
+              <a href="/products/approach" class="portfolio-link row">
+                <span>approach<span class="portfolio-detail"> · Golf products designed for fun, built for performance</span></span>
+              </a>
+              <a href="/products/zoon" class="portfolio-link row">
+                <span>zoon<span class="portfolio-detail"> · An iPod-inspired player for Apple Music</span></span>
+              </a>
+              <a href="/check/" class="portfolio-link row">
+                <span>check<span class="portfolio-detail"> · Chess without distractions</span></span>
+              </a>
+              <a href="/products/lumos" class="portfolio-link row">
+                <span>lumos<span class="portfolio-detail"> · A personal controller for smart lighting</span></span>
+              </a>
+              <a href="/products/sudo" class="portfolio-link row">
+                <span>sudo<span class="portfolio-detail"> · A colorful take on classic Sudoku</span></span>
+              </a>
+              <a href="/products/circuit" class="portfolio-link row">
+                <span>circuit<span class="portfolio-detail"> · A timer for interval training</span></span>
+              </a>
+              <a href="/products/jot" class="portfolio-link row">
+                <span>jot<span class="portfolio-detail"> · A pocket notebook for notes and sketches</span></span>
+              </a>
+              <!-- Terraforms hidden for now -->
+            </div>
+          </section>
+
+          <section class="portfolio-section" data-animate style="--stagger:6">
+            <h2 class="portfolio-heading">Patents</h2>
+            <div class="section-content">
+              <a href="https://patents.google.com/patent/US20220101410A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US20220101410A1<span class="portfolio-detail"> · Sensor-based layout generation</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US11803829B2/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11803829B2<span class="portfolio-detail"> · Device-aware communication requests</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US11064047B1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11064047B1<span class="portfolio-detail"> · Accessibility of instant application data via associated application</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US11823154B2/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US11823154B2<span class="portfolio-detail"> · Context-based communication requests</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/US20250112985A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>US20250112985A1<span class="portfolio-detail"> · Integrating customer and/or merchant functionality with discoverable applications</span></span>
+                <span class="portfolio-date">2020</span>
+              </a>
+              <a href="https://patents.google.com/patent/USD1021943S1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>USD1021943S1<span class="portfolio-detail"> · Display screen or portion thereof with a graphical user interface</span></span>
+                <span class="portfolio-date">2021</span>
+              </a>
+              <a href="https://patents.google.com/patent/AU2021318866A1/en?inventor=arjun+mahanti&oq=arjun+mahanti" class="portfolio-link row" target="_blank" rel="noopener noreferrer">
+                <span>AU2021318866A1<span class="portfolio-detail"> · Embedded application within a buyer application</span></span>
+                <span class="portfolio-date">2021</span>
+              </a>
+            </div>
+          </section>
+
+          <section class="portfolio-section">
+            <h2 class="portfolio-heading">
+              <a href="/photos" class="section-header-link">Photography</a>
+            </h2>
+            <div class="section-content">
+              <a href="/photos/harvest" class="portfolio-link row">
+                <span>Harvest<span class="portfolio-detail"> · In 2021, I joined winemaker Pascal Carole to document his premier harvest in the Loire Valley.</span></span>
+              </a>
+              <a href="/photos/diamondmine" class="portfolio-link row">
+                <span>Diamond Mine<span class="portfolio-detail"> · Behind the scenes of Ruby Nights recording at the Diamond Mine studio in Queens, NY.</span></span>
+              </a>
+            </div>
+          </section>
+
+          <hr class="divider portfolio-divider">
+          <footer class="site-footer" data-animate style="--stagger:8">
+            <div class="col-8 row">
+              <span class="subtitle footer-time-left">© <span data-year>2025</span> Arjun Mahanti</span>
+              <span class="subtitle footer-time-right" data-time><span class="hours">--</span>:<span class="minutes">--</span>:<span class="seconds">--</span></span>
+            </div>
+          </footer>
+        </div>
+    </div>
+
+    <script data-site-enhance>
+      (() => {
+        const root = document.querySelector('[data-animation-controller]');
+        if (root) {
+          const candidates = root.querySelectorAll(
+            '[data-animate], .carousel, section, hr.divider, footer.site-footer'
+          );
+          candidates.forEach(el => {
+            if (!el.hasAttribute('data-animate')) {
+              el.setAttribute('data-animate', '');
+            }
+          });
+          const targets = root.querySelectorAll('[data-animate]');
+          targets.forEach((el, i) => {
+            if (!el.style.getPropertyValue('--stagger')) {
+              el.style.setProperty('--stagger', String(i + 1));
+            }
+          });
+        }
+
+      })();
+    </script>
+    <script src="/js/script.js?v=site-haptics"></script>
+</label>
+</body>
+</html>
