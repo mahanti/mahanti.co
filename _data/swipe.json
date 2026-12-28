@@ -83,5 +83,10 @@
   {"video": "/img/products/chess/chess-ai.mp4", "title": "check", "href": "/check/", "label": "check AI game analysis preview"},
   {"video": "/img/products/chess/chess-puzzles.mp4", "title": "check", "href": "/check/", "label": "check puzzle preview"},
   {"video": "/img/products/chess/chess-clock.mp4", "title": "check", "href": "/check/", "label": "check clock preview"},
-  {"video": "/img/products/chess/chess-settings.mp4", "title": "check", "href": "/check/", "label": "check settings preview"}
+  {"video": "/img/products/chess/chess-settings.mp4", "title": "check", "href": "/check/", "label": "check settings preview"},
+  {"src": "/img/products/clicker/01@2x.png", "title": "clicker", "href": "/products/clicker/"},
+  {"video": "/img/products/clicker/detail/01-rotation.mp4", "label": "Rotate the Apple TV", "shot": "01-rotation", "title": "clicker", "href": "/products/clicker/"},
+  {"video": "/img/products/clicker/detail/02-touch.mp4", "label": "Swipe across the touchpad", "shot": "02-touch", "title": "clicker", "href": "/products/clicker/"},
+  {"video": "/img/products/clicker/detail/04-apps.mp4", "label": "Move through the app launcher", "shot": "04-apps", "title": "clicker", "href": "/products/clicker/"},
+  {"video": "/img/products/clicker/detail/05-rearrange.mp4", "label": "Rearrange controls and add a shortcut", "shot": "05-rearrange", "title": "clicker", "href": "/products/clicker/"}
 ]

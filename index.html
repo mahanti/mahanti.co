@@ -26,6 +26,15 @@ description: A multidisciplinary designer building delightful solutions to compl
   main { display: grid; place-items: center; padding: 20px 0 54px; container-type: size; touch-action: pinch-zoom; }
   img, video { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
   video { aspect-ratio: 604 / 1314; width: min(var(--column), 46cqh, 360px); object-fit: contain; }
+  /* Clicker's detail recordings show one end of the phone at a time. */
+  #frame[data-shot] { position: relative; overflow: hidden; }
+  #frame[data-shot] video { width: min(var(--column), 100cqh); aspect-ratio: 1;
+    clip-path: inset(0 4.64% 5.38% round 0 0 16.2% 16.2%); }
+  #frame[data-shot]::after { content: ""; position: absolute; left: -4%; bottom: -3.06667%;
+    width: 108%; height: 211.2%; pointer-events: none;
+    background: url('/img/products/clicker/frame.png') center / 100% 100% no-repeat; }
+  #frame[data-shot="01-rotation"]::after { top: -3.06667%; bottom: auto; }
+  #frame[data-shot="01-rotation"] video { clip-path: inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0); }
   iframe { display: block; border: 0; pointer-events: none; width: min(var(--column), 150cqh);
     height: auto; aspect-ratio: 3 / 2; }
   @media (prefers-reduced-motion: no-preference) {
@@ -312,6 +321,8 @@ description: A multidisciplinary designer building delightful solutions to compl
   function updateFrameLink() {
     const slide = slides[index];
     frame.href = slide.href;
+    if (slide.shot) frame.dataset.shot = slide.shot;
+    else delete frame.dataset.shot;
     projectLabel.textContent = slide.title;
     project.classList.toggle('filtered', slides !== allSlides);
     clear.disabled = slides === allSlides;
