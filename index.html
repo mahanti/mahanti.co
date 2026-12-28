@@ -40,37 +40,37 @@ description: A multidisciplinary designer building delightful solutions to compl
   header { --palette-ink: #000; --palette-paper: #fff; padding-top: clamp(24px, 5dvh, 56px); }
   .header-top { margin-bottom: 8px; }
   #name { display: block; width: fit-content; letter-spacing: 0; line-height: 1.325; }
-  header p { margin: 4px 0 4px; color: #333; }
+  header p { margin: 4px 0; opacity: .5; }
   nav { display: flex; gap: 20px; color: #737373; }
   nav a { display: flex; align-items: center; min-height: 44px; }
   nav a:hover, nav a:focus-visible { color: #222; }
   footer { display: flex; justify-content: space-between; align-items: center;
     padding: 8px 0 clamp(24px, 4dvh, 44px); }
-  .copyright, .clock { opacity: .5; }
+  .copyright { opacity: .2; }
   #project { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
     white-space: nowrap; padding: 0 19px; font-size: 12px; line-height: 26px;
     color: #b0b0b0; --duration: 150ms; --ease: cubic-bezier(.23,1,.32,1); }
   #project::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 100px;
     background: #f4f4f4; opacity: 0; transform: scale(.94); }
-  #project a { display: block; }
-  #clear { position: absolute; top: 50%; right: -3px; transform: translateY(-50%);
+  #project span { display: block; }
+  #clear { position: absolute; top: 50%; right: -1px; transform: translateY(-50%);
     display: grid; place-items: center; width: 28px; height: 36px;
     background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
   #clear:disabled { pointer-events: none; }
   #clear svg { pointer-events: none; opacity: 0; transform: rotate(-45deg) scale(.92); }
   #project.filtered { color: #737373; --duration: 220ms; }
   #project.filtered::before, #project.filtered #clear svg { opacity: 1; transform: none; }
-  #project.filtered a { transform: translateX(-8px); }
-  #project a:focus-visible, #clear:focus-visible { color: #333; }
+  #project.filtered span { transform: translateX(-8px); }
+  #clear:focus-visible { color: #333; }
   @media (hover: hover) and (pointer: fine) {
-    #project a:hover, #clear:hover { color: #333; }
+    #clear:hover { color: #333; }
   }
   #project.motion { transition: color var(--duration) ease; }
   #project.motion::before, #project.motion #clear svg { transition: opacity var(--duration) ease; }
   @media (prefers-reduced-motion: no-preference) {
     #project.motion::before, #project.motion #clear svg {
       transition: opacity var(--duration) ease, transform var(--duration) var(--ease); }
-    #project.motion a { transition: transform var(--duration) var(--ease); }
+    #project.motion span { transition: transform var(--duration) var(--ease); }
     #project.filtered #clear:active svg { transform: scale(.96); }
   }
   #pause { position: fixed; left: 12px; bottom: 12px; }
@@ -91,10 +91,10 @@ description: A multidisciplinary designer building delightful solutions to compl
 <figure>
   <a id="frame" draggable="false"></a>
   <figcaption id="project">
-    <a></a>
+    <span></span>
     <button id="clear" disabled aria-hidden="true" aria-label="Show all projects">
-      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-        <path d="M2 2l8 8M2 10l8-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+        <path d="M2 2l6 6M2 8l6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
     </button>
   </figcaption>
@@ -102,12 +102,13 @@ description: A multidisciplinary designer building delightful solutions to compl
 </main>
 <footer>
   <span class="copyright">© <span id="year">{{ site.time | date: '%Y' }}</span><span class="owner"> Arjun Mahanti</span></span>
-  <svg class="clock" width="16" height="16" viewBox="-8 -8 16 16" role="img" aria-label="Local time"
-       fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
-    <circle r="7"/>
-    <path id="hour" d="M0 0V-3.3"/>
-    <path id="minute" d="M0 0V-5"/>
-    <path id="second" d="M0 1V-5.6" stroke-width=".65"/>
+  <svg class="clock" width="18" height="18" viewBox="-9 -9 18 18" role="img" aria-label="Local time"
+       fill="none" stroke="#454545" stroke-linecap="round">
+    <circle r="8.25" stroke="#aaa" stroke-width="1.25"/>
+    <path id="hour" d="M0 0V-3.6" stroke-width="1.8"/>
+    <path id="minute" d="M0 0V-5.9" stroke-width="1.35"/>
+    <path id="second" d="M0 1.6V-6.8" stroke="#ffbf00" stroke-width="1.15"/>
+    <circle r="1.1" fill="#ffbf00" stroke="none"/>
   </svg>
 </footer>
 <button id="pause">Pause</button>
@@ -130,7 +131,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   const allSlides = galleryOrder({{ site.data.swipe | jsonify }});
   let slides = allSlides;
   const project = document.querySelector('#project');
-  const projectLink = project.querySelector('a');
+  const projectLabel = project.querySelector('span');
   const clear = document.querySelector('#clear');
   let sound;
   import('/js/cuelume/index.js').then(({ play }) => {
@@ -245,8 +246,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   function updateFrameLink() {
     const slide = slides[index];
     frame.href = slide.href;
-    projectLink.href = slide.href;
-    projectLink.textContent = slide.title;
+    projectLabel.textContent = slide.title;
     project.classList.toggle('filtered', slides !== allSlides);
     clear.disabled = slides === allSlides;
     clear.setAttribute('aria-hidden', String(clear.disabled));
