@@ -12,8 +12,10 @@ description: A multidisciplinary designer building delightful solutions to compl
 <title>Arjun Mahanti</title>
 <link rel="stylesheet" href="/assets/css/site-theme.css?v=background-cycle">
 <style>
+  body, body * { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  #frame, #frame img { -webkit-touch-callout: none; -webkit-user-drag: none; }
   body { margin: 0; font: 500 15px system-ui; letter-spacing: -.03em; color: #222; }
-  main { height: 100dvh; display: grid; place-items: center; touch-action: pinch-zoom; user-select: none; }
+  main { height: 100dvh; display: grid; place-items: center; touch-action: pinch-zoom; }
   img { display: block; max-width: min(640px, 100vw - 48px); max-height: calc(100dvh - 160px);
     pointer-events: none; }
   #frame { background: #f9f9f9; clip-path: inset(0 round 36px); }
