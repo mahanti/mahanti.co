@@ -37,7 +37,12 @@ description: A multidisciplinary designer building delightful solutions to compl
   header, footer { position: fixed; left: 50%; transform: translateX(-50%); display: flex;
     align-items: center; white-space: nowrap; }
   header { --palette-ink: #000; --palette-paper: #fff; top: clamp(4px, 3dvh, 32px); gap: 6px; letter-spacing: 0; line-height: 1.325; }
-  footer { bottom: clamp(4px, 3dvh, 32px); color: #737373; }
+  footer { bottom: clamp(4px, 3dvh, 32px); color: #737373; width: calc(100% - 48px);
+    display: grid; grid-template-columns: 1fr auto auto 1fr; pointer-events: none; }
+  footer a { pointer-events: auto; }
+  .copyright, .clock { color: #000; opacity: .5; }
+  .clock { justify-self: end; }
+  @media (max-width: 480px) { .copyright .owner { display: none; } }
   header a:not(.logo-link), footer a { display: flex; align-items: center; min-height: 44px; }
   footer a { padding: 0 12px; }
   footer a:hover, footer a:focus-visible { color: #222; }
@@ -49,12 +54,34 @@ description: A multidisciplinary designer building delightful solutions to compl
 <header class="header-top">{% include home-logo.html %}<a href="/">Arjun Mahanti</a></header>
 <main><a id="frame" draggable="false"></a></main>
 <footer>
+  <span class="copyright">© <span id="year">{{ site.time | date: '%Y' }}</span><span class="owner"> Arjun Mahanti</span></span>
   <a href="mailto:arjun.mahanti@gmail.com">Email</a>
   <a href="https://twitter.com/arjunmahanti">Twitter</a>
+  <svg class="clock" width="16" height="16" viewBox="-8 -8 16 16" role="img" aria-label="Local time"
+       fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+    <circle r="7"/>
+    <path id="hour" d="M0 0V-3.3"/>
+    <path id="minute" d="M0 0V-5"/>
+    <path id="second" d="M0 1V-5.6" stroke-width=".65"/>
+  </svg>
 </footer>
 <button>Pause</button>
 <script type="module">
   import { galleryOrder } from '/js/home-gallery.js';
+  const clock = document.querySelector('.clock');
+  const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  function updateClock() {
+    const now = new Date();
+    const minutes = now.getMinutes() + now.getSeconds() / 60;
+    document.querySelector('#year').textContent = now.getFullYear();
+    clock.setAttribute('aria-label', timeFormat.format(now));
+    clock.querySelector('#hour').setAttribute('transform', `rotate(${now.getHours() * 30 + minutes / 2})`);
+    clock.querySelector('#minute').setAttribute('transform', `rotate(${minutes * 6})`);
+    clock.querySelector('#second').setAttribute('transform', `rotate(${now.getSeconds() * 6})`);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
   const slides = galleryOrder({{ site.data.swipe | jsonify }});
   let sound;
   import('/js/cuelume/index.js').then(({ play }) => {
@@ -66,7 +93,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   const button = document.querySelector('button');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = !reduced.matches;
-  let index = -1, busy = false, timer;
+  let index = -1, target = -1, revision = 0, timer;
   const cache = new Map();
   function load(i) {
     if (!cache.has(i)) {
@@ -89,42 +116,54 @@ description: A multidisciplinary designer building delightful solutions to compl
   function schedule() {
     clearTimeout(timer);
     button.textContent = playing ? 'Pause' : 'Play';
-    if (playing && !document.hidden && !busy) timer = setTimeout(() => change(1), 3000);
+    if (playing && !document.hidden && target === index) timer = setTimeout(() => change(1), 3000);
   }
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
   const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
+  // Advance from the requested slide even while its image is decoding.
+  // Only the newest request can replace the frame or restart autoplay.
   async function change(step, manual = false) {
-    if (busy) return;
-    if (manual) sound?.('tap', { theme: 'press' });
-    busy = true;
+    const request = ++revision;
     clearTimeout(timer);
+    if (manual) sound?.('tap', { theme: 'press' });
     const count = slides.length;
-    let next = index;
+    const wrap = i => (i + count) % count;
+    const interrupted = frame.getAnimations().length > 0 || target !== index;
+    frame.getAnimations().forEach(animation => animation.cancel());
     for (let tries = 0; tries < count; tries++) {
-      next = (next + step + count) % count;
-      if (slides[next].href === slides[index]?.href) continue;
-      const image = load(next);
-      try { if (!slides[next].embed) await image.decode(); } catch { cache.delete(next); continue; }
-      const old = frame.firstChild;
-      if (old && !reduced.matches) {
-        await frame.animate([open, closed], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }).finished;
+      target = wrap(target + step);
+      if (target === index) break;
+      if (slides[target].href === slides[index]?.href) continue;
+      const image = load(target);
+      if (!slides[target].embed) {
+        try { await image.decode(); }
+        catch {
+          if (request !== revision) return;
+          cache.delete(target);
+          continue;
+        }
       }
-      index = next;
+      if (request !== revision) return;
+      const old = frame.firstChild;
+      if (old && !manual && !interrupted && !reduced.matches) {
+        const exit = frame.animate([open, closed], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)' });
+        await exit.finished.catch(() => {});
+        if (request !== revision) return;
+      }
+      index = target;
       frame.href = slides[index].href;
-      if (!old) stage.classList.add('arriving');
-      else stage.classList.remove('arriving');
+      stage.classList.toggle('arriving', !old);
       frame.replaceChildren(image);
-      frame.getAnimations().forEach(animation => animation.cancel());
-      for (const key of cache.keys()) if (key !== index) cache.delete(key);
-      load((index + 1) % count);
-      load((index + count - 1) % count);
       if (old && !reduced.matches) {
-        await frame.animate([closed, open], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' }).finished;
+        frame.animate([closed, open], { duration: interrupted ? 150 : 420, easing: 'cubic-bezier(.22,1,.36,1)' });
       }
       break;
     }
-    busy = false;
+    target = index;
+    const nearby = new Set([index, wrap(index - 1), wrap(index + 1), wrap(index + 2), wrap(index + 3)]);
+    for (const key of cache.keys()) if (!nearby.has(key)) cache.delete(key);
+    for (const key of nearby) if (key !== index) load(key);
     schedule();
   }
 
@@ -138,7 +177,7 @@ description: A multidisciplinary designer building delightful solutions to compl
     const delta = dominant(event.deltaX, event.deltaY) * (event.deltaMode ? 16 : 1);
     if (event.timeStamp - last > 160) { locked = false; sum = 0; }
     last = event.timeStamp;
-    if (locked || busy) return;
+    if (locked) return;
     sum = sum * delta < 0 ? delta : sum + delta;
     if (Math.abs(sum) >= 24) { locked = true; change(Math.sign(sum)); }
   }, { passive: false });
