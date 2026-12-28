@@ -46,12 +46,27 @@ description: A multidisciplinary designer building delightful solutions to compl
   header a:not(.logo-link), footer a { display: flex; align-items: center; min-height: 44px; }
   footer a { padding: 0 12px; }
   footer a:hover, footer a:focus-visible { color: #222; }
-  button { position: fixed; left: 12px; bottom: 12px; }
-  button:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
+  #project { display: flex; align-items: center; color: #737373; }
+  #project[hidden] { display: none; }
+  #project::before { content: "/"; opacity: .5; margin-right: 6px; }
+  #project a:hover, #clear:hover { color: #000; }
+  #clear { display: grid; place-items: center; width: 32px; height: 44px; margin-right: -8px;
+    background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
+  #pause { position: fixed; left: 12px; bottom: 12px; }
+  #pause:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
 </style>
 </head>
 <body>
-<header class="header-top">{% include home-logo.html %}<a href="/">Arjun Mahanti</a></header>
+<header class="header-top">{% include home-logo.html %}<a href="/">Arjun Mahanti</a>
+  <span id="project" hidden>
+    <a></a>
+    <button id="clear" aria-label="Show all projects">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2 2l8 8M2 10l8-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </span>
+</header>
 <main><a id="frame" draggable="false"></a></main>
 <footer>
   <span class="copyright">© <span id="year">{{ site.time | date: '%Y' }}</span><span class="owner"> Arjun Mahanti</span></span>
@@ -65,7 +80,7 @@ description: A multidisciplinary designer building delightful solutions to compl
     <path id="second" d="M0 1V-5.6" stroke-width=".65"/>
   </svg>
 </footer>
-<button>Pause</button>
+<button id="pause">Pause</button>
 <script type="module">
   import { galleryOrder } from '/js/home-gallery.js';
   const clock = document.querySelector('.clock');
@@ -82,7 +97,11 @@ description: A multidisciplinary designer building delightful solutions to compl
   updateClock();
   setInterval(updateClock, 1000);
 
-  const slides = galleryOrder({{ site.data.swipe | jsonify }});
+  const allSlides = galleryOrder({{ site.data.swipe | jsonify }});
+  let slides = allSlides;
+  const project = document.querySelector('#project');
+  const projectLink = project.querySelector('a');
+  const clear = document.querySelector('#clear');
   let sound;
   import('/js/cuelume/index.js').then(({ play }) => {
     sound = play;
@@ -90,7 +109,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   }).catch(() => {}); // Keep navigation available if audio fails to load.
 
   const frame = document.querySelector('#frame');
-  const button = document.querySelector('button');
+  const button = document.querySelector('#pause');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let playing = !reduced.matches;
   let index = -1, pending = 0, projected = -1, timer;
@@ -116,49 +135,53 @@ description: A multidisciplinary designer building delightful solutions to compl
   function schedule() {
     clearTimeout(timer);
     button.textContent = playing ? 'Pause' : 'Play';
-    if (playing && !document.hidden && !pending) timer = setTimeout(() => change(1), 3000);
+    if (playing && slides.length > 1 && !document.hidden && !pending) timer = setTimeout(() => change(1), 3000);
   }
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
   const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
-  const count = slides.length;
-  const wrap = i => (i + count) % count;
+  const wrap = i => (i + slides.length) % slides.length;
   // Start downloads together, then present every click in order. Never wait
   // for the bounce to finish before presenting the next decoded image.
   let queue = Promise.resolve();
   function change(step, manual = false) {
+    if (slides.length === 1) return;
     clearTimeout(timer);
     if (manual) sound?.('tap', { theme: 'press' });
     projected = wrap(projected + step);
     load(projected);
     pending++;
     frame.getAnimations().forEach(animation => animation.cancel());
-    queue = queue.then(() => present(step, manual));
+    const generation = view;
+    queue = queue.then(() => generation === view && present(step, manual, generation));
   }
 
-  async function present(step, manual) {
+  async function present(step, manual, generation) {
     let target = index;
-    for (let tries = 0; tries < count; tries++) {
+    for (let tries = 0; tries < slides.length; tries++) {
       target = wrap(target + step);
       if (target === index) break;
-      if (slides[target].href === slides[index]?.href) continue;
+      if (slides === allSlides && slides[target].href === slides[index]?.href) continue;
       const image = load(target);
       if (!slides[target].embed) {
         try { await image.decode(); }
         catch {
+          if (generation !== view) return;
           cache.delete(target);
           continue;
         }
       }
+      if (generation !== view) return;
       const old = frame.firstChild;
       if (old && !manual && pending === 1 && !reduced.matches) {
         const exit = frame.animate([open, closed], { duration: 140, easing: 'cubic-bezier(.4,0,1,1)' });
         await exit.finished.catch(() => {});
       }
       await new Promise(requestAnimationFrame);
+      if (generation !== view) return;
       frame.getAnimations().forEach(animation => animation.cancel());
       index = target;
-      frame.href = slides[index].href;
+      updateFrameLink();
       stage.classList.toggle('arriving', !old);
       frame.replaceChildren(image);
       if (old && pending === 1 && !reduced.matches) {
@@ -169,11 +192,59 @@ description: A multidisciplinary designer building delightful solutions to compl
     pending--;
     if (pending) return;
     projected = index;
+    preload();
+    schedule();
+  }
+
+  function preload() {
     const nearby = new Set([index, wrap(index - 1), wrap(index + 1), wrap(index + 2), wrap(index + 3)]);
     for (const key of cache.keys()) if (!nearby.has(key)) cache.delete(key);
     for (const key of nearby) if (key !== index) load(key);
-    schedule();
   }
+
+  let view = 0;
+  function updateFrameLink() {
+    const slide = slides[index];
+    frame.href = slide.href;
+    frame.setAttribute('aria-label', slides === allSlides ? 'Show only ' + slide.title :
+      slides.length === 1 ? 'Open ' + slide.title : 'Next image from ' + slide.title);
+  }
+
+  function filterProject(active) {
+    const current = slides[index];
+    if (!current || active === (slides !== allSlides)) return;
+    // Keep the visible image and discard any outstanding flips from the old view.
+    view++;
+    queue = Promise.resolve();
+    pending = 0;
+    frame.getAnimations().forEach(animation => animation.cancel());
+    slides = active ? allSlides.filter(slide => slide.href === current.href) : allSlides;
+    projected = index = slides.indexOf(current);
+    cache.clear();
+    cache.set(index, frame.firstChild);
+    updateFrameLink();
+    preload();
+    schedule();
+    sound?.('tap', { theme: 'press' });
+
+    const name = project.previousElementSibling;
+    const before = name.getBoundingClientRect().left;
+    projectLink.href = current.href;
+    projectLink.textContent = current.title;
+    project.hidden = !active;
+    if (!reduced.matches) {
+      const timing = { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' };
+      const offset = before - name.getBoundingClientRect().left;
+      for (const item of [name, name.previousElementSibling]) {
+        item.animate([{ translate: offset + 'px 0' }, { translate: '0 0' }], timing);
+      }
+      if (active) project.animate([
+        { opacity: 0, translate: '0 8px', filter: 'blur(3px)' },
+        { opacity: 1, translate: '0 0', filter: 'blur(0)' }
+      ], timing);
+    }
+  }
+  clear.onclick = () => { filterProject(false); frame.focus({ preventScroll: true }); };
 
   button.onclick = () => { playing = !playing; schedule(); };
   document.addEventListener('visibilitychange', schedule);
@@ -206,10 +277,16 @@ description: A multidisciplinary designer building delightful solutions to compl
   stage.onclick = event => {
     if (swiped && event.detail) event.preventDefault();
     else if (event.target === stage) change(1, true);
+    else if (frame.contains(event.target) && !event.metaKey && !event.ctrlKey && !event.shiftKey && slides.length > 1) {
+      event.preventDefault();
+      if (slides === allSlides) filterProject(true);
+      else change(1, true);
+    }
   };
   window.onkeydown = event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
-    if (event.code === 'Space' && event.target !== button) { event.preventDefault(); if (!event.repeat) button.click(); }
+    if (event.key === 'Escape') filterProject(false);
+    if (event.code === 'Space' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (!event.repeat) button.click(); }
     if (['ArrowRight', 'ArrowDown'].includes(event.key)) change(1, true);
     if (['ArrowLeft', 'ArrowUp'].includes(event.key)) change(-1, true);
   };
