@@ -149,6 +149,11 @@ description: A multidisciplinary designer building delightful solutions to compl
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
   const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
+  const readable = { opacity: 1, filter: 'blur(0px)' };
+  const faded = { opacity: 0, filter: 'blur(2px)' };
+  const exitTiming = { duration: 140, fill: 'forwards', easing: 'cubic-bezier(.4,0,1,1)' };
+  const enterTiming = { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' };
+  let captionMotion;
   const wrap = i => (i + slides.length) % slides.length;
   // Start downloads together, then present every click in order. Never wait
   // for the bounce to finish before presenting the next decoded image.
@@ -182,19 +187,23 @@ description: A multidisciplinary designer building delightful solutions to compl
       }
       if (generation !== view) return;
       const old = frame.firstChild;
+      const newCaption = slides[target].title !== slides[index]?.title;
       if (old && pending === 1 && !reduced.matches) {
-        const exit = frame.animate([open, closed], { duration: 140, fill: 'forwards', easing: 'cubic-bezier(.4,0,1,1)' });
+        const exit = frame.animate([open, closed], exitTiming);
+        if (newCaption) captionMotion = project.animate([readable, faded], exitTiming);
         await exit.finished.catch(() => {});
       }
       await new Promise(requestAnimationFrame);
       if (generation !== view) return;
       frame.getAnimations().forEach(animation => animation.cancel());
+      captionMotion?.cancel();
       index = target;
       updateFrameLink();
       stage.classList.toggle('arriving', !old);
       frame.replaceChildren(image);
       if (old && pending === 1 && !reduced.matches) {
-        frame.animate([closed, open], { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+        frame.animate([closed, open], enterTiming);
+        if (newCaption) captionMotion = project.animate([faded, readable], enterTiming);
       }
       break;
     }
@@ -231,6 +240,7 @@ description: A multidisciplinary designer building delightful solutions to compl
     queue = Promise.resolve();
     pending = 0;
     frame.getAnimations().forEach(animation => animation.cancel());
+    captionMotion?.cancel();
     slides = active ? allSlides.filter(slide => slide.href === current.href) : allSlides;
     projected = index = slides.indexOf(current);
     cache.clear();
