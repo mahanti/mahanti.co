@@ -18,10 +18,12 @@ description: A multidisciplinary designer building delightful solutions to compl
   #frame, #frame img { -webkit-touch-callout: none; -webkit-user-drag: none; }
   body { margin: 0; font: 500 14px/1.5143 'Allo', ui-sans-serif, system-ui, sans-serif;
     font-variation-settings: "ROND" 9; letter-spacing: -.00563rem; color: #000; -webkit-text-size-adjust: 100%; }
-  main { height: 100dvh; display: grid; place-items: center; touch-action: pinch-zoom; }
-  img { display: block; max-width: min(640px, 100vw - 48px); max-height: calc(100dvh - 224px);
-    pointer-events: none; }
-  iframe { display: block; border: 0; pointer-events: none; width: min(640px, 100vw - 48px, 150dvh - 336px);
+  body { --column: min(640px, 100vw - 48px); min-height: 100dvh; display: grid;
+    grid-template-rows: auto minmax(240px, 1fr) auto; }
+  header, footer { width: var(--column); margin-inline: auto; }
+  main { display: grid; place-items: center; padding: 20px 0 54px; container-type: size; touch-action: pinch-zoom; }
+  img { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
+  iframe { display: block; border: 0; pointer-events: none; width: min(var(--column), 150cqh);
     height: auto; aspect-ratio: 3 / 2; }
   @media (prefers-reduced-motion: no-preference) {
     header, footer, main.arriving {
@@ -35,18 +37,16 @@ description: A multidisciplinary designer building delightful solutions to compl
   figure { position: relative; margin: 0; }
   #frame { display: block; background: #f9f9f9; clip-path: inset(0 round 36px); }
   a { color: inherit; text-decoration: none; }
-  header, footer { position: fixed; left: 50%; transform: translateX(-50%); display: flex;
-    align-items: center; white-space: nowrap; }
-  header { --palette-ink: #000; --palette-paper: #fff; top: clamp(4px, 3dvh, 32px); gap: 6px; letter-spacing: 0; line-height: 1.325; }
-  footer { bottom: clamp(4px, 3dvh, 32px); color: #737373; width: calc(100% - 48px);
-    display: grid; grid-template-columns: 1fr auto auto 1fr; pointer-events: none; }
-  footer a { pointer-events: auto; }
-  .copyright, .clock { color: #000; opacity: .5; }
-  .clock { justify-self: end; }
-  @media (max-width: 480px) { .copyright .owner { display: none; } }
-  header a:not(.logo-link), footer a { display: flex; align-items: center; min-height: 44px; }
-  footer a { padding: 0 12px; }
-  footer a:hover, footer a:focus-visible { color: #222; }
+  header { --palette-ink: #000; --palette-paper: #fff; padding-top: clamp(24px, 5dvh, 56px); }
+  .header-top { margin-bottom: 8px; }
+  #name { display: block; width: fit-content; letter-spacing: 0; line-height: 1.325; }
+  header p { margin: 4px 0 4px; color: #333; }
+  nav { display: flex; gap: 20px; color: #737373; }
+  nav a { display: flex; align-items: center; min-height: 44px; }
+  nav a:hover, nav a:focus-visible { color: #222; }
+  footer { display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0 clamp(24px, 4dvh, 44px); }
+  .copyright, .clock { opacity: .5; }
   #project { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
     white-space: nowrap; padding: 0 19px; font-size: 12px; line-height: 26px;
     color: #b0b0b0; --duration: 150ms; --ease: cubic-bezier(.23,1,.32,1); }
@@ -78,7 +78,15 @@ description: A multidisciplinary designer building delightful solutions to compl
 </style>
 </head>
 <body>
-<header class="header-top">{% include home-logo.html %}<a href="/">Arjun Mahanti</a></header>
+<header>
+  <div class="header-top">{% include home-logo.html %}</div>
+  <a id="name" href="/">Arjun Mahanti</a>
+  <p>Hi, I’m Arjun, a multidisciplinary designer from Brooklyn. I’m designing Bitcoin and AI products at Block, building iOS apps at my personal studio, and looking for delightful solutions to complex problems.</p>
+  <nav aria-label="Contact">
+    <a href="mailto:arjun.mahanti@gmail.com">Email</a>
+    <a href="https://twitter.com/arjunmahanti">Twitter</a>
+  </nav>
+</header>
 <main>
 <figure>
   <a id="frame" draggable="false"></a>
@@ -94,8 +102,6 @@ description: A multidisciplinary designer building delightful solutions to compl
 </main>
 <footer>
   <span class="copyright">© <span id="year">{{ site.time | date: '%Y' }}</span><span class="owner"> Arjun Mahanti</span></span>
-  <a href="mailto:arjun.mahanti@gmail.com">Email</a>
-  <a href="https://twitter.com/arjunmahanti">Twitter</a>
   <svg class="clock" width="16" height="16" viewBox="-8 -8 16 16" role="img" aria-label="Local time"
        fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
     <circle r="7"/>
@@ -274,7 +280,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   const dominant = (x, y) => Math.abs(x) > Math.abs(y) ? x : y;
   let sum = 0, last = -Infinity, locked = false;
   window.addEventListener('wheel', event => {
-    if (event.ctrlKey) return;
+    if (event.ctrlKey || (document.documentElement.scrollHeight > innerHeight && !stage.contains(event.target))) return;
     event.preventDefault();
     const delta = dominant(event.deltaX, event.deltaY) * (event.deltaMode ? 16 : 1);
     if (event.timeStamp - last > 160) { locked = false; sum = 0; }
@@ -297,6 +303,9 @@ description: A multidisciplinary designer building delightful solutions to compl
     swiped = Math.abs(delta) >= 48;
     if (swiped) change(Math.sign(delta), true);
   };
+  document.body.addEventListener('click', event => {
+    if (event.target === document.body) change(1, true);
+  });
   stage.onclick = event => {
     if (swiped && event.detail) event.preventDefault();
     else if (event.target === stage) change(1, true);
