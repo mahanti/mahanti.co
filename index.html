@@ -21,21 +21,21 @@ description: A multidisciplinary designer building delightful solutions to compl
   body { margin: 0; font: 400 13.5px/1.55 Inter, ui-sans-serif, system-ui, sans-serif;
     letter-spacing: .006em; color: #1a1918; --muted: #8f8b85; -webkit-text-size-adjust: 100%; }
   body { --column: min(640px, 100vw - 48px); min-height: 100dvh; display: grid;
-    grid-template-rows: auto minmax(240px, 1fr) auto; }
+    grid-template-rows: auto minmax(min(420px, 100vw), 1fr) auto; }
   header, footer { width: var(--column); margin-inline: auto; }
   main { display: grid; place-items: center; padding: 20px 0 54px; container-type: size; touch-action: pinch-zoom; }
-  img, video { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
-  video { aspect-ratio: 604 / 1314; width: min(var(--column), 46cqh, 360px); object-fit: contain; }
+  img, video { display: block; width: 100%; max-height: 100cqh; object-fit: cover; pointer-events: none; }
+  video { aspect-ratio: 604 / 1314;  }
   /* Clicker's detail recordings show one end of the phone at a time. */
   #frame[data-shot] { position: relative; overflow: hidden; }
-  #frame[data-shot] video { width: min(var(--column), 100cqh); aspect-ratio: 1;
+  #frame[data-shot] video { aspect-ratio: 1; object-position: bottom;
     clip-path: inset(0 4.64% 5.38% round 0 0 16.2% 16.2%); }
-  #frame[data-shot]::after { content: ""; position: absolute; left: -4%; bottom: -3.06667%;
-    width: 108%; height: 211.2%; pointer-events: none;
+  #frame[data-shot]::after { content: ""; position: absolute; left: -4%; bottom: auto; top: 100%; transform: translateY(-98.548%);
+    width: 108%; aspect-ratio: 1620 / 3168; pointer-events: none;
     background: url('/img/products/clicker/frame.png') center / 100% 100% no-repeat; }
-  #frame[data-shot="01-rotation"]::after { top: -3.06667%; bottom: auto; }
-  #frame[data-shot="01-rotation"] video { clip-path: inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0); }
-  iframe { display: block; border: 0; pointer-events: none; width: min(var(--column), 150cqh);
+  #frame[data-shot="01-rotation"]::after { top: 0; transform: translateY(-1.452%); }
+  #frame[data-shot="01-rotation"] video { object-position: top; clip-path: inset(5.38% 4.64% 0 round 16.2% 16.2% 0 0); }
+  iframe { display: block; border: 0; pointer-events: none; width: 100%; max-height: 100cqh;
     height: auto; aspect-ratio: 3 / 2; }
   @media (prefers-reduced-motion: no-preference) {
     header, footer, main.arriving {
@@ -46,7 +46,7 @@ description: A multidisciplinary designer building delightful solutions to compl
       to { opacity: 1; filter: blur(0); translate: 0 0; }
     }
   }
-  figure { position: relative; margin: 0; }
+  figure { position: relative; margin: 0; width: var(--column); }
   #frame { display: block; background: #f9f9f9; clip-path: inset(0 round 36px); }
   a { color: inherit; text-decoration: none; }
   header { --palette-ink: #000; --palette-paper: #fff; padding-top: clamp(24px, 5dvh, 56px); }
@@ -62,8 +62,8 @@ description: A multidisciplinary designer building delightful solutions to compl
     padding: 8px 0 clamp(24px, 4dvh, 44px); }
   #second { transform-box: view-box; transform-origin: center; }
   .copyright { opacity: .2; }
-  #project { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-    white-space: nowrap; padding: 0 19px; padding-block: 3px;
+  #project { position: absolute; top: calc(100% + 8px); left: 0; isolation: isolate;
+    white-space: nowrap; padding: 3px 38px 3px 0;
     color: var(--muted); --duration: 150ms; --ease: cubic-bezier(.23,1,.32,1); }
   #project::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 100px;
     background: #f4f4f4; opacity: 0; transform: scale(.94); }
@@ -75,7 +75,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   #clear svg { pointer-events: none; opacity: 0; transform: rotate(-45deg) scale(.92); }
   #project.filtered { color: #737373; --duration: 220ms; }
   #project.filtered::before, #project.filtered #clear svg { opacity: 1; transform: none; }
-  #project.filtered span { transform: translateX(-8px); }
+  #project.filtered span { transform: translateX(11px); }
   #clear:focus-visible { color: #333; }
   @media (hover: hover) and (pointer: fine) {
     #clear:hover { color: #333; }
