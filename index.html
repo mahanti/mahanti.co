@@ -24,7 +24,8 @@ description: A multidisciplinary designer building delightful solutions to compl
     grid-template-rows: auto minmax(240px, 1fr) auto; }
   header, footer { width: var(--column); margin-inline: auto; }
   main { display: grid; place-items: center; padding: 20px 0 54px; container-type: size; touch-action: pinch-zoom; }
-  img { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
+  img, video { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
+  video { aspect-ratio: 604 / 1314; width: min(var(--column), 46cqh, 360px); object-fit: contain; }
   iframe { display: block; border: 0; pointer-events: none; width: min(var(--column), 150cqh);
     height: auto; aspect-ratio: 3 / 2; }
   @media (prefers-reduced-motion: no-preference) {
@@ -164,6 +165,16 @@ description: A multidisciplinary designer building delightful solutions to compl
   const cache = new Map();
   function load(i) {
     if (!cache.has(i)) {
+      if (slides[i].video) {
+        const video = document.createElement('video');
+        video.muted = true;
+        video.playsInline = true;
+        video.preload = 'auto';
+        video.setAttribute('aria-label', slides[i].label);
+        video.src = slides[i].video;
+        cache.set(i, video);
+        return video;
+      }
       if (slides[i].embed) {
         const embed = document.createElement('iframe');
         embed.title = slides[i].title;
@@ -183,7 +194,25 @@ description: A multidisciplinary designer building delightful solutions to compl
   function schedule() {
     clearTimeout(timer);
     button.textContent = playing ? 'Pause' : 'Play';
-    if (playing && slides.length > 1 && !document.hidden && !pending) timer = setTimeout(() => change(1), 3000);
+    const video = frame.querySelector('video');
+    if (video) {
+      video.onended = null;
+      if (!playing || document.hidden) video.pause();
+    }
+    if (!playing || document.hidden || pending || slides.length < 2) return;
+    const advance = () => change(1);
+    if (video) {
+      video.loop = slides === allSlides;
+      // In the project view let the entire recording play before advancing.
+      if (!video.loop) video.onended = advance;
+      video.play().catch(() => {
+        if (video.onended && frame.contains(video) && playing && !document.hidden) {
+          timer = setTimeout(advance, 3000);
+        }
+      });
+      if (!video.loop) return;
+    }
+    timer = setTimeout(advance, 3000);
   }
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
@@ -201,6 +230,7 @@ description: A multidisciplinary designer building delightful solutions to compl
     if (slides.length === 1) return;
     clearTimeout(timer);
     if (manual) sound?.('tap', { theme: 'press' });
+    if (frame.firstChild instanceof HTMLVideoElement) frame.firstChild.onended = null;
     projected = wrap(projected + step);
     load(projected);
     pending++;
@@ -215,9 +245,23 @@ description: A multidisciplinary designer building delightful solutions to compl
       target = wrap(target + step);
       if (target === index) break;
       if (slides === allSlides && slides[target].href === slides[index]?.href) continue;
-      const image = load(target);
-      if (!slides[target].embed) {
-        try { await image.decode(); }
+      const media = load(target);
+      if (media instanceof HTMLVideoElement) {
+        if (!media.error && media.readyState < 1) {
+          await new Promise(resolve => {
+            const done = () => {
+              clearTimeout(timeout);
+              media.onloadedmetadata = media.onerror = null;
+              resolve();
+            };
+            const timeout = setTimeout(done, 4000);
+            media.onloadedmetadata = media.onerror = done;
+          });
+        }
+        if (generation !== view) return;
+        if (media.error || !media.readyState) { cache.delete(target); continue; }
+      } else if (!slides[target].embed) {
+        try { await media.decode(); }
         catch {
           if (generation !== view) return;
           cache.delete(target);
@@ -239,7 +283,12 @@ description: A multidisciplinary designer building delightful solutions to compl
       index = target;
       updateFrameLink();
       stage.classList.toggle('arriving', !old);
-      frame.replaceChildren(image);
+      if (old instanceof HTMLVideoElement) {
+        old.onended = null;
+        old.pause();
+        old.currentTime = 0;
+      }
+      frame.replaceChildren(media);
       if (old && pending === 1 && !reduced.matches) {
         frame.animate([closed, open], enterTiming);
         if (newCaption) captionMotion = project.animate([faded, readable], enterTiming);

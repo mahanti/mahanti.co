@@ -78,5 +78,10 @@
   {"src": "/img/products/zoon/06@2x.png", "title": "zoon", "href": "/products/zoon/"},
   {"src": "/img/products/zoon/07@2x.png", "title": "zoon", "href": "/products/zoon/"},
   {"src": "/img/products/zoon/08@2x.png", "title": "zoon", "href": "/products/zoon/"},
-  {"src": "/img/products/zoon/09@2x.png", "title": "zoon", "href": "/products/zoon/"}
+  {"src": "/img/products/zoon/09@2x.png", "title": "zoon", "href": "/products/zoon/"},
+  {"video": "/img/products/chess/chess-game.mp4", "title": "check", "href": "/check/", "label": "check gameplay preview"},
+  {"video": "/img/products/chess/chess-ai.mp4", "title": "check", "href": "/check/", "label": "check AI game analysis preview"},
+  {"video": "/img/products/chess/chess-puzzles.mp4", "title": "check", "href": "/check/", "label": "check puzzle preview"},
+  {"video": "/img/products/chess/chess-clock.mp4", "title": "check", "href": "/check/", "label": "check clock preview"},
+  {"video": "/img/products/chess/chess-settings.mp4", "title": "check", "href": "/check/", "label": "check settings preview"}
 ]
