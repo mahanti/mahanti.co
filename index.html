@@ -43,8 +43,10 @@ description: A multidisciplinary designer building delightful solutions to compl
   .header-top { margin-bottom: 8px; }
   #name { display: block; width: fit-content; color: var(--muted); }
   header p { margin: 10px 0 1.1em; }
-  nav { display: flex; gap: 20px; color: var(--muted); }
-  nav a { display: flex; align-items: center; min-height: 44px; margin-block: -11px; }
+  header p a { text-decoration: underline; text-decoration-color: #ccc; text-underline-offset: 3px; }
+  header p a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  nav { display: flex; flex-direction: column; align-items: flex-start; color: var(--muted); }
+  nav a { display: flex; align-items: center; min-height: 24px; }
   nav a:hover, nav a:focus-visible { color: #222; }
   footer { display: flex; justify-content: space-between; align-items: center;
     padding: 8px 0 clamp(24px, 4dvh, 44px); }
@@ -84,7 +86,9 @@ description: A multidisciplinary designer building delightful solutions to compl
 <header>
   <div class="header-top">{% include home-logo.html %}</div>
   <a id="name" href="/">Arjun Mahanti</a>
-  <p>Hi, I’m Arjun, a multidisciplinary designer from Brooklyn. I’m designing Bitcoin and AI products at Block, building iOS apps at my personal studio, and looking for delightful solutions to complex problems.</p>
+  <p>Designing AI and Bitcoin products at <a href="/work/block/">Block</a>.<br>
+    Building products and toys at <a href="/mangostudios/">Mango Studios</a>.<br>
+    Looking for delightful solutions to complex problems.</p>
   <nav aria-label="Contact">
     <a href="mailto:arjun.mahanti@gmail.com">Email</a>
     <a href="https://twitter.com/arjunmahanti">Twitter</a>
