@@ -23,7 +23,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   body { --column: min(640px, 100vw - 48px); min-height: 100dvh; display: grid;
     grid-template-rows: auto minmax(240px, 1fr) auto; }
   header, footer { width: var(--column); margin-inline: auto; }
-  main { display: grid; place-items: center; padding: 20px 0 54px; container-type: size; touch-action: pinch-zoom; }
+  main { display: grid; place-items: center; padding: 37px 0; container-type: size; touch-action: pinch-zoom; }
   img, video { display: block; max-width: var(--column); max-height: 100cqh; pointer-events: none; }
   video { aspect-ratio: 604 / 1314; width: min(var(--column), 46cqh, 360px); object-fit: contain; }
   /* Clicker's detail recordings show one end of the phone at a time. */
@@ -46,8 +46,8 @@ description: A multidisciplinary designer building delightful solutions to compl
       to { opacity: 1; filter: blur(0); translate: 0 0; }
     }
   }
-  figure { position: relative; margin: 0; }
-  #frame { display: block; background: #f9f9f9; clip-path: inset(0 round 36px); }
+  #frame:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 36px; }
+  #frame { display: block; border: 0; padding: 0; cursor: pointer; appearance: none; background: #f9f9f9; clip-path: inset(0 round 36px); }
   a { color: inherit; text-decoration: none; }
   header { --palette-ink: #000; --palette-paper: #fff; padding-top: clamp(24px, 5dvh, 56px); }
   .header-top { margin-bottom: 8px; }
@@ -62,32 +62,6 @@ description: A multidisciplinary designer building delightful solutions to compl
     padding: 8px 0 clamp(24px, 4dvh, 44px); }
   #second { transform-box: view-box; transform-origin: center; }
   .copyright { opacity: .2; }
-  #project { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
-    white-space: nowrap; padding: 0 19px; padding-block: 3px;
-    color: var(--muted); --duration: 150ms; --ease: cubic-bezier(.23,1,.32,1); }
-  #project::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 100px;
-    background: #f4f4f4; opacity: 0; transform: scale(.94); }
-  #project span { display: block; }
-  #clear { position: absolute; top: 50%; right: -1px; transform: translateY(-50%);
-    display: grid; place-items: center; width: 28px; height: 36px;
-    background: none; border: 0; padding: 0; color: inherit; cursor: pointer; }
-  #clear:disabled { pointer-events: none; }
-  #clear svg { pointer-events: none; opacity: 0; transform: rotate(-45deg) scale(.92); }
-  #project.filtered { color: #737373; --duration: 220ms; }
-  #project.filtered::before, #project.filtered #clear svg { opacity: 1; transform: none; }
-  #project.filtered span { transform: translateX(-8px); }
-  #clear:focus-visible { color: #333; }
-  @media (hover: hover) and (pointer: fine) {
-    #clear:hover { color: #333; }
-  }
-  #project.motion { transition: color var(--duration) ease; }
-  #project.motion::before, #project.motion #clear svg { transition: opacity var(--duration) ease; }
-  @media (prefers-reduced-motion: no-preference) {
-    #project.motion::before, #project.motion #clear svg {
-      transition: opacity var(--duration) ease, transform var(--duration) var(--ease); }
-    #project.motion span { transition: transform var(--duration) var(--ease); }
-    #project.filtered #clear:active svg { transform: scale(.96); }
-  }
   #pause { position: fixed; left: 12px; bottom: 12px; }
   #pause:not(:focus-visible) { clip-path: inset(50%); pointer-events: none; }
 </style>
@@ -105,17 +79,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   </nav>
 </header>
 <main>
-<figure>
-  <a id="frame" draggable="false"></a>
-  <figcaption id="project">
-    <span></span>
-    <button id="clear" disabled aria-hidden="true" aria-label="Show all projects">
-      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-        <path d="M2 2l6 6M2 8l6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-    </button>
-  </figcaption>
-</figure>
+  <button type="button" id="frame" aria-label="Next slide"></button>
 </main>
 <footer>
   <span class="copyright">© <span id="year">{{ site.time | date: '%Y' }}</span><span class="owner"> Arjun Mahanti</span></span>
@@ -155,11 +119,7 @@ description: A multidisciplinary designer building delightful solutions to compl
   updateClock();
   setInterval(updateClock, 1000);
 
-  const allSlides = galleryOrder({{ site.data.swipe | jsonify }});
-  let slides = allSlides;
-  const project = document.querySelector('#project');
-  const projectLabel = project.querySelector('span');
-  const clear = document.querySelector('#clear');
+  const slides = galleryOrder({{ site.data.swipe | jsonify }});
   let sound;
   import('/js/cuelume/index.js').then(({ play }) => {
     sound = play;
@@ -177,6 +137,7 @@ description: A multidisciplinary designer building delightful solutions to compl
       if (slides[i].video) {
         const video = document.createElement('video');
         video.muted = true;
+        video.loop = true;
         video.playsInline = true;
         video.preload = 'auto';
         video.setAttribute('aria-label', slides[i].label);
@@ -204,33 +165,18 @@ description: A multidisciplinary designer building delightful solutions to compl
     clearTimeout(timer);
     button.textContent = playing ? 'Pause' : 'Play';
     const video = frame.querySelector('video');
-    if (video) {
-      video.onended = null;
-      if (!playing || document.hidden) video.pause();
+    if (!playing || document.hidden || pending || slides.length < 2) {
+      video?.pause();
+      return;
     }
-    if (!playing || document.hidden || pending || slides.length < 2) return;
-    const advance = () => change(1);
-    if (video) {
-      video.loop = slides === allSlides;
-      // In the project view let the entire recording play before advancing.
-      if (!video.loop) video.onended = advance;
-      video.play().catch(() => {
-        if (video.onended && frame.contains(video) && playing && !document.hidden) {
-          timer = setTimeout(advance, 3000);
-        }
-      });
-      if (!video.loop) return;
-    }
-    timer = setTimeout(advance, 3000);
+    video?.play().catch(() => {}); // Autoplay restrictions should not stop the shuffle.
+    timer = setTimeout(() => change(1), 3000);
   }
 
   const open = { clipPath: 'inset(0% round 36px)', transform: 'scale(1)' };
   const closed = { clipPath: 'inset(5% round 36px)', transform: 'scale(.985)' };
-  const readable = { opacity: 1, filter: 'blur(0px)' };
-  const faded = { opacity: 0, filter: 'blur(2px)' };
   const exitTiming = { duration: 140, fill: 'forwards', easing: 'cubic-bezier(.4,0,1,1)' };
   const enterTiming = { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' };
-  let captionMotion;
   const wrap = i => (i + slides.length) % slides.length;
   // Start downloads together, then present every click in order. Never wait
   // for the bounce to finish before presenting the next decoded image.
@@ -239,21 +185,19 @@ description: A multidisciplinary designer building delightful solutions to compl
     if (slides.length === 1) return;
     clearTimeout(timer);
     if (manual) sound?.('tap', { theme: 'press' });
-    if (frame.firstChild instanceof HTMLVideoElement) frame.firstChild.onended = null;
     projected = wrap(projected + step);
     load(projected);
     pending++;
     frame.getAnimations().forEach(animation => animation.cancel());
-    const generation = view;
-    queue = queue.then(() => generation === view && present(step, generation));
+    queue = queue.then(() => present(step));
   }
 
-  async function present(step, generation) {
+  async function present(step) {
     let target = index;
     for (let tries = 0; tries < slides.length; tries++) {
       target = wrap(target + step);
       if (target === index) break;
-      if (slides === allSlides && slides[target].href === slides[index]?.href) continue;
+      if (slides[target].href === slides[index]?.href) continue;
       const media = load(target);
       if (media instanceof HTMLVideoElement) {
         if (!media.error && media.readyState < 1) {
@@ -267,40 +211,34 @@ description: A multidisciplinary designer building delightful solutions to compl
             media.onloadedmetadata = media.onerror = done;
           });
         }
-        if (generation !== view) return;
         if (media.error || !media.readyState) { cache.delete(target); continue; }
       } else if (!slides[target].embed) {
         try { await media.decode(); }
         catch {
-          if (generation !== view) return;
           cache.delete(target);
           continue;
         }
       }
-      if (generation !== view) return;
       const old = frame.firstChild;
-      const newCaption = slides[target].title !== slides[index]?.title;
       if (old && pending === 1 && !reduced.matches) {
         const exit = frame.animate([open, closed], exitTiming);
-        if (newCaption) captionMotion = project.animate([readable, faded], exitTiming);
         await exit.finished.catch(() => {});
       }
       await new Promise(requestAnimationFrame);
-      if (generation !== view) return;
       frame.getAnimations().forEach(animation => animation.cancel());
-      captionMotion?.cancel();
       index = target;
-      updateFrameLink();
+      const slide = slides[index];
+      if (slide.shot) frame.dataset.shot = slide.shot;
+      else delete frame.dataset.shot;
+      frame.setAttribute('aria-label', 'Next slide. Currently showing ' + (slide.label || slide.title));
       stage.classList.toggle('arriving', !old);
       if (old instanceof HTMLVideoElement) {
-        old.onended = null;
         old.pause();
         old.currentTime = 0;
       }
       frame.replaceChildren(media);
       if (old && pending === 1 && !reduced.matches) {
         frame.animate([closed, open], enterTiming);
-        if (newCaption) captionMotion = project.animate([faded, readable], enterTiming);
       }
       break;
     }
@@ -316,41 +254,6 @@ description: A multidisciplinary designer building delightful solutions to compl
     for (const key of cache.keys()) if (!nearby.has(key)) cache.delete(key);
     for (const key of nearby) if (key !== index) load(key);
   }
-
-  let view = 0;
-  function updateFrameLink() {
-    const slide = slides[index];
-    frame.href = slide.href;
-    if (slide.shot) frame.dataset.shot = slide.shot;
-    else delete frame.dataset.shot;
-    projectLabel.textContent = slide.title;
-    project.classList.toggle('filtered', slides !== allSlides);
-    clear.disabled = slides === allSlides;
-    clear.setAttribute('aria-hidden', String(clear.disabled));
-    frame.setAttribute('aria-label', slides === allSlides ? 'Show only ' + slide.title :
-      slides.length === 1 ? 'Open ' + slide.title : 'Next image from ' + slide.title);
-  }
-
-  function filterProject(active, animate = false) {
-    const current = slides[index];
-    if (!current || active === (slides !== allSlides)) return;
-    // Keep the visible image and discard any outstanding flips from the old view.
-    view++;
-    queue = Promise.resolve();
-    pending = 0;
-    frame.getAnimations().forEach(animation => animation.cancel());
-    captionMotion?.cancel();
-    project.classList.toggle('motion', animate);
-    slides = active ? allSlides.filter(slide => slide.href === current.href) : allSlides;
-    projected = index = slides.indexOf(current);
-    cache.clear();
-    cache.set(index, frame.firstChild);
-    updateFrameLink();
-    preload();
-    schedule();
-    sound?.('tap', { theme: 'press' });
-  }
-  clear.onclick = event => { filterProject(false, event.detail > 0); frame.focus({ preventScroll: true }); };
 
   button.onclick = () => { playing = !playing; schedule(); };
   document.addEventListener('visibilitychange', schedule);
@@ -385,16 +288,10 @@ description: A multidisciplinary designer building delightful solutions to compl
   });
   stage.onclick = event => {
     if (swiped && event.detail) event.preventDefault();
-    else if (event.target === stage) change(1, true);
-    else if (frame.contains(event.target) && !event.metaKey && !event.ctrlKey && !event.shiftKey && slides.length > 1) {
-      event.preventDefault();
-      if (slides === allSlides) filterProject(true, event.detail > 0);
-      else change(1, true);
-    }
+    else change(1, true);
   };
   window.onkeydown = event => {
     if (event.altKey || event.metaKey || event.ctrlKey) return;
-    if (event.key === 'Escape') filterProject(false);
     if (event.code === 'Space' && event.target.tagName !== 'BUTTON') { event.preventDefault(); if (!event.repeat) button.click(); }
     if (['ArrowRight', 'ArrowDown'].includes(event.key)) change(1, true);
     if (['ArrowLeft', 'ArrowUp'].includes(event.key)) change(-1, true);
