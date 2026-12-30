@@ -509,6 +509,44 @@
       "savedHash": "57d65bb6"
     },
     {
+      "id": "ko-support",
+      "path": "/go/support",
+      "title": "ko support",
+      "group": "Apps",
+      "theme": "light",
+      "image": {
+        "src": "scripts/link-previews/sources/ko.png",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "width": 2400,
+      "height": 1260,
+      "version": "2fefd994bfba",
+      "savedHash": "5499d6b5"
+    },
+    {
+      "id": "ko-privacy",
+      "path": "/go/privacy",
+      "title": "ko privacy policy",
+      "group": "Apps",
+      "theme": "light",
+      "image": {
+        "src": "scripts/link-previews/sources/ko.png",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "width": 2400,
+      "height": 1260,
+      "version": "56b16e6e5286",
+      "savedHash": "953eb782"
+    },
+    {
       "id": "swipe-7k3m",
       "path": "/swipe-7k3m",
       "title": "Arjun Mahanti",
